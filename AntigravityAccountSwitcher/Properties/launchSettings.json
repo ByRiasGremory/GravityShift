@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "AntigravityAccountSwitcher (Unpackaged)": {
+      "commandName": "Project"
+    },
+    "AntigravityAccountSwitcher (Package)": {
+      "commandName": "Project"
+    }
+  }
+}

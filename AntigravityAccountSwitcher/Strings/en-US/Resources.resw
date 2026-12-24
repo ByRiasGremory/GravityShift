@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>GravityShift</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>Antigravity Account Manager • HBY Software</value></data>
+  <data name="NavAccounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>System Logs</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+
+  <data name="BadgeDryRun" xml:space="preserve"><value>SAFE TEST MODE</value></data>
+  <data name="BadgeLiveMode" xml:space="preserve"><value>LIVE MODE</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="LanguageCode" xml:space="preserve"><value>EN</value></data>
+
+  <data name="BtnAddAccount" xml:space="preserve"><value>+ Add Account</value></data>
+  <data name="BtnImportActiveSession" xml:space="preserve"><value>Import Active Session</value></data>
+  <data name="BtnRefreshAll" xml:space="preserve"><value>Verify &amp; Refresh All</value></data>
+  <data name="SidebarLiveSessionTitle" xml:space="preserve"><value>ANTIGRAVITY SESSION</value></data>
+  <data name="SidebarRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="SidebarStopped" xml:space="preserve"><value>Not Running</value></data>
+  <data name="SidebarNoSession" xml:space="preserve"><value>No session detected</value></data>
+  <data name="SwitchModeHintDryRun" xml:space="preserve"><value>Safe Test Mode is ON: Antigravity stays untouched; switch is simulated safely.</value></data>
+  <data name="SwitchModeHintLive" xml:space="preserve"><value>Live Mode is ON: Antigravity closes gracefully, backs up, and switches live.</value></data>
+  <data name="SelectedAccountEmptyTitle" xml:space="preserve"><value>Select an account</value></data>
+  <data name="LastSwitchAuditTitle" xml:space="preserve"><value>LAST SWITCH AUDIT</value></data>
+  <data name="ModelCatalogTitle" xml:space="preserve"><value>ACTIVE MODEL FAMILIES &amp; EFFORT TIERS</value></data>
+  <data name="PoolGeminiTitle" xml:space="preserve"><value>Gemini Models</value></data>
+  <data name="PoolClaudeTitle" xml:space="preserve"><value>Claude &amp; GPT Models</value></data>
+  <data name="BadgeDesktopActive" xml:space="preserve"><value>LIVE DESKTOP</value></data>
+  <data name="MsgImportedActiveSession" xml:space="preserve"><value>Imported active Antigravity session ({0}) into vault.</value></data>
+  <data name="MsgNoActiveSessionFound" xml:space="preserve"><value>No active Antigravity session found in Credential Manager.</value></data>
+  <data name="BtnSwitchAccount" xml:space="preserve"><value>Switch to Account</value></data>
+  <data name="BtnActiveNow" xml:space="preserve"><value>Active Now</value></data>
+  <data name="BtnSyncAccount" xml:space="preserve"><value>Verify / Sync</value></data>
+  <data name="BtnDeleteAccount" xml:space="preserve"><value>Remove</value></data>
+  <data name="BtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="BtnSave" xml:space="preserve"><value>Confirm</value></data>
+  <data name="BtnOpenLogsFolder" xml:space="preserve"><value>Logs Folder</value></data>
+  <data name="BtnOpenBackupsFolder" xml:space="preserve"><value>Backups Folder</value></data>
+  <data name="BtnClearLogs" xml:space="preserve"><value>Clear Logs</value></data>
+
+  <data name="StatusActive" xml:space="preserve"><value>ACTIVE</value></data>
+  <data name="StatusStandby" xml:space="preserve"><value>READY</value></data>
+  <data name="StatusCoolingDown" xml:space="preserve"><value>COOLING DOWN</value></data>
+  <data name="StatusExpired" xml:space="preserve"><value>EXPIRED</value></data>
+  <data name="StatusAuthError" xml:space="preserve"><value>AUTH ERROR</value></data>
+
+  <data name="EmptyTitle" xml:space="preserve"><value>No Accounts Added Yet</value></data>
+  <data name="EmptyDesc" xml:space="preserve"><value>Sign in with your Google account or paste an existing Refresh Token. GravityShift keeps tokens refreshed automatically and monitors all model quotas.</value></data>
+  <data name="ActiveBannerTitle" xml:space="preserve"><value>ACTIVE ACCOUNT</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search accounts by name or email...</value></data>
+
+  <data name="FamilyArgon" xml:space="preserve"><value>Argon / Gemini 4</value></data>
+  <data name="FamilyClaude" xml:space="preserve"><value>Claude 4.6 / 3P</value></data>
+  <data name="FamilyGemini" xml:space="preserve"><value>Gemini Pro &amp; Flash</value></data>
+  <data name="FamilyImage" xml:space="preserve"><value>Image Generation</value></data>
+  <data name="Window5h" xml:space="preserve"><value>5h</value></data>
+  <data name="Window5hLong" xml:space="preserve"><value>5-Hour Quota</value></data>
+  <data name="WindowWeekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="WindowWeeklyLong" xml:space="preserve"><value>Weekly Quota</value></data>
+  <data name="SubModelsExpanderTitle" xml:space="preserve"><value>Show All Models &amp; Detailed Quotas</value></data>
+  <data name="ResetLabel" xml:space="preserve"><value>Reset</value></data>
+  <data name="ReadyLabel" xml:space="preserve"><value>Ready</value></data>
+  <data name="LastSyncLabel" xml:space="preserve"><value>Checked</value></data>
+  <data name="NeverSynced" xml:space="preserve"><value>Not checked</value></data>
+  <data name="TokenHealthy" xml:space="preserve"><value>Token Alive • Auto Keep-Alive</value></data>
+  <data name="TokenNeedsRefresh" xml:space="preserve"><value>Token Refresh Needed</value></data>
+  <data name="TokenError" xml:space="preserve"><value>Token Error — Re-sign in</value></data>
+
+  <data name="AddDialogTitle" xml:space="preserve"><value>Add Antigravity Account</value></data>
+  <data name="AddDialogSubtitle" xml:space="preserve"><value>Sign in with Google in one click. Refresh tokens are stored DPAPI-encrypted and automatically kept alive.</value></data>
+  <data name="FieldAccountLabel" xml:space="preserve"><value>Account Name (Optional)</value></data>
+  <data name="FieldAccountLabelPlaceholder" xml:space="preserve"><value>Auto-filled from your Google email if left blank</value></data>
+  <data name="BtnStartOAuth" xml:space="preserve"><value>Sign in with Google (Open Browser)</value></data>
+  <data name="OAuthListeningMsg" xml:space="preserve"><value>Waiting for browser login (http://127.0.0.1:51121/callback)...</value></data>
+  <data name="ExpanderManualTitle" xml:space="preserve"><value>Alternative: Add via Refresh Token or Callback URL</value></data>
+  <data name="FieldRefreshToken" xml:space="preserve"><value>Refresh Token</value></data>
+  <data name="FieldCallbackUrl" xml:space="preserve"><value>Callback URL or Authorization Code</value></data>
+  <data name="BtnImportToken" xml:space="preserve"><value>Verify Token &amp; Add Account</value></data>
+  <data name="BtnCompleteManualOAuth" xml:space="preserve"><value>Complete from Callback URL</value></data>
+
+  <data name="LogsTitle" xml:space="preserve"><value>System Logs &amp; Quota History</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Tracks token keep-alive refreshes, remaining quota percentages, account switches, and errors.</value></data>
+  <data name="LogsSearchPlaceholder" xml:space="preserve"><value>Filter logs by account email or message...</value></data>
+  <data name="LogsEmpty" xml:space="preserve"><value>No system logs recorded yet.</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterQuota" xml:space="preserve"><value>Quotas</value></data>
+  <data name="FilterToken" xml:space="preserve"><value>Tokens</value></data>
+  <data name="FilterSwitch" xml:space="preserve"><value>Switches</value></data>
+  <data name="FilterError" xml:space="preserve"><value>Errors</value></data>
+
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsAppearance" xml:space="preserve"><value>Appearance &amp; Language</value></data>
+  <data name="SettingsThemeLabel" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsLangLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="SettingsKeepAliveTitle" xml:space="preserve"><value>Account Keep-Alive &amp; Quota Monitoring</value></data>
+  <data name="SettingsAutoRefreshTitle" xml:space="preserve"><value>Auto Keep-Alive &amp; Quota Refresh</value></data>
+  <data name="SettingsAutoRefreshDesc" xml:space="preserve"><value>Periodically refreshes OAuth access tokens before expiry and checks remaining quotas in the background.</value></data>
+  <data name="SettingsRefreshIntervalTitle" xml:space="preserve"><value>Check Interval (Minutes)</value></data>
+  <data name="SettingsInjectionSafety" xml:space="preserve"><value>Account Switching &amp; Safety</value></data>
+  <data name="SettingsDryRunTitle" xml:space="preserve"><value>Safe Test Mode (Dry-Run)</value></data>
+  <data name="SettingsDryRunDesc" xml:space="preserve"><value>When ON, switches are simulated in a safe sandbox without closing or modifying the running Antigravity IDE.</value></data>
+  <data name="SettingsAutoRelaunchTitle" xml:space="preserve"><value>Auto-Relaunch Antigravity After Switch</value></data>
+  <data name="SettingsTrayTitle" xml:space="preserve"><value>Minimize to System Tray on Close</value></data>
+  <data name="SettingsExePathTitle" xml:space="preserve"><value>Antigravity.exe Path</value></data>
+  <data name="SettingsAppDataPathTitle" xml:space="preserve"><value>Antigravity AppData Path</value></data>
+  <data name="SettingsAboutTitle" xml:space="preserve"><value>About</value></data>
+  <data name="SettingsAboutDesc" xml:space="preserve"><value>GravityShift — Developed by Hasan Berat Yıldız (HBY Software). Open Source under the MIT License.</value></data>
+
+  <data name="TrayOpenWindow" xml:space="preserve"><value>Open GravityShift</value></data>
+  <data name="TrayRefreshQuotas" xml:space="preserve"><value>Verify &amp; Refresh All</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayMinimizedTip" xml:space="preserve"><value>GravityShift continues token keep-alive in the system tray.</value></data>
+
+  <data name="ConfirmLiveTitle" xml:space="preserve"><value>Switch Live Antigravity Account?</value></data>
+  <data name="ConfirmLiveMessage" xml:space="preserve"><value>Live Mode will close running Antigravity.exe instances, create a backup, and switch the active session to {0}. Continue?</value></data>
+  <data name="ConfirmDisableDryRunTitle" xml:space="preserve"><value>Enable Live Switching Mode?</value></data>
+  <data name="ConfirmDisableDryRunMsg" xml:space="preserve"><value>Disabling Safe Test Mode allows GravityShift to close Antigravity.exe and apply real account switches to %APPDATA%\Antigravity.</value></data>
+
+  <data name="MsgSyncSuccess" xml:space="preserve"><value>Verified tokens and refreshed quotas for {0} account(s).</value></data>
+  <data name="MsgDryRunInjected" xml:space="preserve"><value>Test switch completed for {0} (Dry-Run sandbox &amp; backup updated).</value></data>
+  <data name="MsgLiveInjected" xml:space="preserve"><value>Switched active Antigravity account to {0}.</value></data>
+  <data name="MsgAccountAdded" xml:space="preserve"><value>Account {0} verified and saved securely.</value></data>
+  <data name="MsgAccountRemoved" xml:space="preserve"><value>Account {0} removed.</value></data>
+</root>

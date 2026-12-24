@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AntigravityAccountSwitcher.Views.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Padding="28,12,28,28" MaxWidth="920" HorizontalAlignment="Left">
+
+            <!-- Hero Brand Card -->
+            <Border
+                Background="{ThemeResource LabActiveBannerGradientBrush}"
+                BorderBrush="{ThemeResource LabCardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="0">
+                <StackPanel>
+                    <Border Height="3" CornerRadius="18,18,0,0" Background="{ThemeResource LabAccentGradientBrush}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="22" Padding="28,26">
+                        <Border
+                            Width="86" Height="86" CornerRadius="22"
+                            Background="{ThemeResource LabCardBackgroundBrush}"
+                            BorderBrush="{ThemeResource LabCardBorderBrush}"
+                            BorderThickness="1">
+                            <Image Source="ms-appx:///Assets/GravityShiftLogo.png" Width="62" Height="62" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="GravityShift" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                <Border Background="{ThemeResource LabAccentCyanSubtleBrush}" BorderBrush="{ThemeResource LabAccentCyanBrush}" BorderThickness="1" CornerRadius="8" Padding="10,3" VerticalAlignment="Center">
+                                    <TextBlock Text="v1.0.0" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                </Border>
+                                <Border Background="{ThemeResource LabAccentVioletSubtleBrush}" CornerRadius="8" Padding="10,3" VerticalAlignment="Center">
+                                    <TextBlock Text="MIT Open Source" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                </Border>
+                                <Button x:Name="AboutCheckUpdatesBtn" Style="{StaticResource LabSecondaryButtonStyle}" Padding="10,4" Margin="4,0,0,0" Click="OnCheckUpdatesClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE895;" FontSize="12" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                        <TextBlock Text="{x:Bind Loc.BtnCheckUpdates, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <TextBlock
+                                Text="{x:Bind Loc.AboutSubtitle, Mode=OneWay}"
+                                FontSize="14"
+                                Foreground="{ThemeResource LabSecondaryTextBrush}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Publisher & Developer Cards -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="{x:Bind Loc.AboutDevelopedBy, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" Margin="4,0,0,0" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <!-- HBY Software -->
+                    <Border Grid.Column="0" Style="{StaticResource LabCardStyle}" Padding="0">
+                        <StackPanel>
+                            <Border Height="3" CornerRadius="14,14,0,0" Background="{ThemeResource LabAccentCyanBrush}" />
+                            <StackPanel Spacing="12" Padding="20">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Width="44" Height="44" CornerRadius="12" Background="{ThemeResource LabAccentCyanSubtleBrush}">
+                                        <FontIcon Glyph="&#xE731;" FontSize="20" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.AboutCompanyLabel, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource LabMutedTextBrush}" />
+                                        <TextBlock Text="HBY Software" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="www.hby.biz" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+
+                                <Button Style="{StaticResource LabSecondaryButtonStyle}" HorizontalAlignment="Stretch" Click="OnOpenHbyWebsiteClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE774;" FontSize="14" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                        <TextBlock Text="{x:Bind Loc.AboutOpenWebsite, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hasan Berat Yıldız -->
+                    <Border Grid.Column="1" Style="{StaticResource LabCardStyle}" Padding="0">
+                        <StackPanel>
+                            <Border Height="3" CornerRadius="14,14,0,0" Background="{ThemeResource LabAccentVioletBrush}" />
+                            <StackPanel Spacing="12" Padding="20">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Width="44" Height="44" CornerRadius="12" Background="{ThemeResource LabAccentVioletSubtleBrush}">
+                                        <FontIcon Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.AboutDeveloperLabel, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource LabMutedTextBrush}" />
+                                        <TextBlock Text="Hasan Berat Yıldız" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="www.beratyildiz.com.tr" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabAccentVioletBrush}" />
+
+                                <Button Style="{StaticResource LabSecondaryButtonStyle}" HorizontalAlignment="Stretch" Click="OnOpenDeveloperWebsiteClick">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE774;" FontSize="14" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                        <TextBlock Text="{x:Bind Loc.AboutOpenWebsite, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+
+            <!-- Feature Highlights -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="{x:Bind Loc.AboutFeaturesTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" Margin="4,0,0,0" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14">
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource LabMetricTileStyle}" Padding="18">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE72E;" FontSize="16" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                <TextBlock Text="{x:Bind Loc.AboutFeature1Title, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind Loc.AboutFeature1Desc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource LabMetricTileStyle}" Padding="18">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                                <TextBlock Text="{x:Bind Loc.AboutFeature2Title, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind Loc.AboutFeature2Desc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource LabMetricTileStyle}" Padding="18">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8AB;" FontSize="16" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                <TextBlock Text="{x:Bind Loc.AboutFeature3Title, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind Loc.AboutFeature3Desc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource LabMetricTileStyle}" Padding="18">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xF2B7;" FontSize="16" Foreground="{ThemeResource LabWarningAmberBrush}" />
+                                <TextBlock Text="{x:Bind Loc.AboutFeature4Title, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind Loc.AboutFeature4Desc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+
+            <!-- Technology & License -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{x:Bind Loc.AboutTechStackTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Background="{ThemeResource LabCardElevatedBrush}" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text=".NET 10" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                        </Border>
+                        <Border Background="{ThemeResource LabCardElevatedBrush}" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text="WinUI 3 (Windows App SDK)" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                        </Border>
+                        <Border Background="{ThemeResource LabCardElevatedBrush}" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text="CommunityToolkit.Mvvm" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                        </Border>
+                        <Border Background="{ThemeResource LabCardElevatedBrush}" CornerRadius="6" Padding="10,4">
+                            <TextBlock Text="Windows DPAPI" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{x:Bind Loc.AboutLicenseDesc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

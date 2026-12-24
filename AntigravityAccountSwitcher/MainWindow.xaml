@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="AntigravityAccountSwitcher.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:AntigravityAccountSwitcher.Views"
+    xmlns:controls="using:AntigravityAccountSwitcher.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="GravityShift">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource LabWorkspaceBackdropBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Navigation Sidebar -->
+        <Border
+            Grid.Column="0"
+            Background="{ThemeResource LabSidebarGradientBrush}"
+            BorderBrush="{ThemeResource LabCardBorderBrush}"
+            BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="14,16,14,14" RowSpacing="16">
+
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="11" Padding="4,4,4,8">
+                    <Border
+                        Width="40" Height="40" CornerRadius="12"
+                        Background="{ThemeResource LabCardBackgroundBrush}"
+                        BorderBrush="{ThemeResource LabAccentGradientBrush}"
+                        BorderThickness="1.5">
+                        <Image Source="ms-appx:///Assets/GravityShiftLogo.png" Width="28" Height="28" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock
+                                Text="{x:Bind ViewModel.Loc.AppTitle, Mode=OneWay}"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <Border Background="{ThemeResource LabAccentCyanSubtleBrush}" CornerRadius="5" Padding="5,1" VerticalAlignment="Center">
+                                <TextBlock Text="v1.0" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock
+                            Text="HBY Software"
+                            FontSize="11"
+                            Foreground="{ThemeResource LabMutedTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Primary Navigation Pills -->
+                <StackPanel Grid.Row="1" Spacing="4">
+                    <!-- Overview (Fleet Matrix Dashboard) -->
+                    <Border Background="{x:Bind ViewModel.OverviewNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.OverviewIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Overview">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE80A;" FontSize="15" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.NavOverview, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Accounts -->
+                    <Border Background="{x:Bind ViewModel.AccountsNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.AccountsIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Accounts">
+                                <Grid Width="188" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <FontIcon Glyph="&#xE77B;" FontSize="15" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Loc.NavAccounts, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Background="{ThemeResource LabCardElevatedBrush}" CornerRadius="8" Padding="7,1">
+                                        <TextBlock Text="{x:Bind ViewModel.Dashboard.TotalAccountsCount, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LabSecondaryTextBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Analytics -->
+                    <Border Background="{x:Bind ViewModel.AnalyticsNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.AnalyticsIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Analytics">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE9D9;" FontSize="15" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.NavAnalytics, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- System Logs -->
+                    <Border Background="{x:Bind ViewModel.LogsNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.LogsIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Logs">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE7BA;" FontSize="15" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.NavLogs, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Settings -->
+                    <Border Background="{x:Bind ViewModel.SettingsNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.SettingsIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Settings">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE713;" FontSize="15" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.NavSettings, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- About -->
+                    <Border Background="{x:Bind ViewModel.AboutNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.AboutIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="About">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE946;" FontSize="15" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.NavAbout, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Sidebar Status Cards: GravityShift Cloud + Live Antigravity Session -->
+                <StackPanel Grid.Row="2" Spacing="10">
+                    <!-- GravityShift Cloud Status Card (hidden in Public OSS edition) -->
+                    <Border
+                        Visibility="Collapsed"
+                        Background="{ThemeResource LabCardSurfaceBrush}"
+                        BorderBrush="{ThemeResource LabCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="0">
+                        <StackPanel>
+                            <Border Height="2" CornerRadius="12,12,0,0" Background="{ThemeResource LabAccentGradientBrush}" />
+                            <StackPanel Spacing="6" Padding="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.SidebarCloudTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" FontSize="9.5" VerticalAlignment="Center" />
+                                    <Border
+                                        Grid.Column="1"
+                                        Visibility="{x:Bind ViewModel.CloudUnreadBadgeVisibility, Mode=OneWay}"
+                                        Background="{ThemeResource LabAccentCyanSubtleBrush}"
+                                        BorderBrush="{ThemeResource LabAccentCyanBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="5,0">
+                                        <TextBlock Text="{x:Bind ViewModel.CloudUnreadBadgeText, Mode=OneWay}" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                    </Border>
+                                </Grid>
+
+                                <!-- Offline / LocalOnly State -->
+                                <StackPanel Spacing="7" Visibility="{x:Bind ViewModel.CloudDisconnectedVisibility, Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Ellipse Width="8" Height="8" Fill="{x:Bind ViewModel.CloudStatusDotBrush, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind ViewModel.Loc.CloudLocalVaultLabel, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button
+                                        Style="{StaticResource LabSecondaryButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="10,5"
+                                        Command="{x:Bind ViewModel.RequestCloudConnectCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon Glyph="&#xE753;" FontSize="12" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                            <TextBlock Text="{x:Bind ViewModel.Loc.CloudConnectBtn, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Connected State -->
+                                <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.CloudConnectedVisibility, Mode=OneWay}">
+                                    <Button
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Padding="0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Left"
+                                        Command="{x:Bind ViewModel.NavigateToCommand}"
+                                        CommandParameter="Settings">
+                                        <StackPanel Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                                <Ellipse Width="8" Height="8" Fill="{x:Bind ViewModel.CloudStatusDotBrush, Mode=OneWay}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind ViewModel.CloudSidebarEmail, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="175" />
+                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind ViewModel.CloudSidebarSubtext, Mode=OneWay}" FontSize="10.5" Foreground="{ThemeResource LabMutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Button
+                                            Grid.Column="0"
+                                            Style="{StaticResource LabSecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="8,5"
+                                            Command="{x:Bind ViewModel.SyncCloudNowCommand}"
+                                            IsEnabled="{x:Bind ViewModel.IsNotCloudSyncing, Mode=OneWay}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE895;" FontSize="11.5" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                                <TextBlock Text="{x:Bind ViewModel.Loc.CloudSyncNowBtn, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource LabSecondaryButtonStyle}"
+                                            Padding="8,5"
+                                            Command="{x:Bind ViewModel.RequestCloudSignOutCommand}"
+                                            IsEnabled="{x:Bind ViewModel.IsNotCloudSyncing, Mode=OneWay}"
+                                            ToolTipService.ToolTip="{x:Bind ViewModel.Loc.CloudSignOutBtn, Mode=OneWay}">
+                                            <FontIcon Glyph="&#xF3B1;" FontSize="11.5" Foreground="{ThemeResource LabDangerCrimsonBrush}" />
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Live Antigravity Desktop App + IDE Session Status Card -->
+                    <Border
+                        Background="{ThemeResource LabCardSurfaceBrush}"
+                        BorderBrush="{ThemeResource LabCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="0">
+                        <StackPanel>
+                            <Border Height="2" CornerRadius="12,12,0,0" Background="{ThemeResource LabHealthyEmeraldBrush}" />
+                            <StackPanel Spacing="6" Padding="12">
+                                <TextBlock Text="{x:Bind ViewModel.Loc.SidebarLiveSessionTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" FontSize="9.5" />
+
+                                <!-- Desktop App Row -->
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                                        <Ellipse Width="7" Height="7" Fill="{x:Bind ViewModel.Dashboard.DesktopAppDotBrush, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Loc.SidebarAppLabel, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.Dashboard.DesktopAppStatusText, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                    <TextBlock
+                                        Visibility="{x:Bind ViewModel.Dashboard.DesktopAppEmailVisibility, Mode=OneWay}"
+                                        Text="{x:Bind ViewModel.Dashboard.DesktopAppEmailDisplay, Mode=OneWay}"
+                                        FontSize="10.5"
+                                        Foreground="{ThemeResource LabAccentCyanBrush}"
+                                        Margin="13,0,0,0"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.45" />
+
+                                <!-- Antigravity IDE Row -->
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                                        <Ellipse Width="7" Height="7" Fill="{x:Bind ViewModel.Dashboard.IdeDotBrush, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Loc.SidebarIdeLabel, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.Dashboard.IdeStatusText, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                    <TextBlock
+                                        Visibility="{x:Bind ViewModel.Dashboard.IdeEmailVisibility, Mode=OneWay}"
+                                        Text="{x:Bind ViewModel.Dashboard.IdeEmailDisplay, Mode=OneWay}"
+                                        FontSize="10.5"
+                                        Foreground="{ThemeResource LabAccentVioletBrush}"
+                                        Margin="13,0,0,0"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <!-- Desync Warning Pill -->
+                                <Border
+                                    Visibility="{x:Bind ViewModel.Dashboard.DesyncWarningVisibility, Mode=OneWay}"
+                                    Background="{ThemeResource LabWarningAmberSubtleBrush}"
+                                    BorderBrush="{ThemeResource LabWarningAmberBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="7,3">
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.Loc.SidebarDesyncWarning, Mode=OneWay}"
+                                        FontSize="10"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource LabWarningAmberBrush}"
+                                        TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Footer Controls: Mode Badge + Language + Theme -->
+                <StackPanel Grid.Row="3" Spacing="8">
+                    <Button
+                        Command="{x:Bind ViewModel.NavigateToCommand}"
+                        CommandParameter="Settings"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0">
+                        <Border
+                            Background="{x:Bind ViewModel.ModeBadgeBackground, Mode=OneWay}"
+                            BorderBrush="{x:Bind ViewModel.ModeBadgeForeground, Mode=OneWay}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,6"
+                            HorizontalAlignment="Stretch">
+                            <TextBlock
+                                Text="{x:Bind ViewModel.ModeBadgeText, Mode=OneWay}"
+                                FontSize="10.5"
+                                FontWeight="Bold"
+                                HorizontalAlignment="Center"
+                                Foreground="{x:Bind ViewModel.ModeBadgeForeground, Mode=OneWay}" />
+                        </Border>
+                    </Button>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Button
+                            Style="{StaticResource LabSecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Padding="10,6">
+                            <Button.Flyout>
+                                <MenuFlyout Placement="Top">
+                                    <MenuFlyoutItem Text="TR — Türkçe" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="tr-TR">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/tr.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="EN — English (US)" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="en-US">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/us.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="DE — Deutsch" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="de-DE">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/de.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="RU — Русский" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="ru-RU">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/ru.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="ZH — 中文 (简体)" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="zh-CN">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/cn.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="ES — Español" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="es-ES">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/es.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="FR — Français" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="fr-FR">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/fr.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="JA — 日本語" Command="{x:Bind ViewModel.SelectLanguageCommand}" CommandParameter="ja-JP">
+                                        <MenuFlyoutItem.Icon>
+                                            <BitmapIcon UriSource="ms-appx:///Assets/Flags/jp.png" ShowAsMonochrome="False" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Width="20" Height="14" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                    <Image Source="{x:Bind ViewModel.Loc.CurrentLanguageFlagImage, Mode=OneWay}" Stretch="UniformToFill" />
+                                </Border>
+                                <TextBlock Text="{x:Bind ViewModel.Loc.LanguageCode, Mode=OneWay}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Grid.Column="1"
+                            Style="{StaticResource LabSecondaryButtonStyle}"
+                            Command="{x:Bind ViewModel.ToggleThemeCommand}"
+                            Padding="12,6">
+                            <FontIcon Glyph="{x:Bind ViewModel.ThemeToggleGlyph, Mode=OneWay}" FontSize="13" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right Workspace -->
+        <Grid Grid.Column="1" RowDefinitions="38,*">
+            <!-- Seamless Draggable Titlebar Strip + Luminous Top Glow Hairline -->
+            <Grid Grid.Row="0">
+                <Border Height="1" VerticalAlignment="Top" Background="{ThemeResource LabSubtleTopGlowBrush}" />
+                <Border x:Name="TitleBarDragRegion" Background="Transparent" />
+            </Grid>
+
+            <!-- Active Content View -->
+            <Grid Grid.Row="1">
+                <views:OverviewView
+                    x:Name="OverviewPageView"
+                    Visibility="{x:Bind ViewModel.OverviewVisibility, Mode=OneWay}" />
+
+                <views:DashboardView
+                    x:Name="DashboardPageView"
+                    Visibility="{x:Bind ViewModel.AccountsVisibility, Mode=OneWay}" />
+
+                <views:AnalyticsView
+                    Visibility="{x:Bind ViewModel.AnalyticsVisibility, Mode=OneWay}" />
+
+                <views:LogsView
+                    Visibility="{x:Bind ViewModel.LogsVisibility, Mode=OneWay}" />
+
+                <views:SettingsView
+                    Visibility="{x:Bind ViewModel.SettingsVisibility, Mode=OneWay}" />
+
+                <views:AboutView
+                    Visibility="{x:Bind ViewModel.AboutVisibility, Mode=OneWay}" />
+
+                <!-- Per-Page Navigation Preloader Overlay -->
+                <controls:PagePreloader
+                    IsLoading="{x:Bind ViewModel.IsPageLoading, Mode=OneWay}"
+                    Title="{x:Bind ViewModel.PageLoadingTitle, Mode=OneWay}"
+                    Subtitle="{x:Bind ViewModel.PageLoadingSubtitle, Mode=OneWay}"
+                    IsCompact="True" />
+            </Grid>
+        </Grid>
+
+        <!-- Full-Window Startup Splash Preloader Overlay -->
+        <controls:PagePreloader
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            IsLoading="{x:Bind ViewModel.IsAppBooting, Mode=OneWay}"
+            Title="{x:Bind ViewModel.AppBootTitle, Mode=OneWay}"
+            Subtitle="{x:Bind ViewModel.AppBootSubtitle, Mode=OneWay}" />
+    </Grid>
+</Window>

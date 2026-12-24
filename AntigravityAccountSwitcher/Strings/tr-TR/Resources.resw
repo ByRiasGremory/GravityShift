@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>GravityShift</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>Antigravity Hesap Yöneticisi • HBY Software</value></data>
+  <data name="NavAccounts" xml:space="preserve"><value>Hesaplar</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Sistem Logları</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Ayarlar</value></data>
+
+  <data name="BadgeDryRun" xml:space="preserve"><value>GÜVENLİ TEST MODU</value></data>
+  <data name="BadgeLiveMode" xml:space="preserve"><value>CANLI GEÇİŞ MODU</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Açık</value></data>
+  <data name="LanguageCode" xml:space="preserve"><value>TR</value></data>
+
+  <data name="BtnAddAccount" xml:space="preserve"><value>+ Hesap Ekle</value></data>
+  <data name="BtnImportActiveSession" xml:space="preserve"><value>Mevcut Oturumu Al</value></data>
+  <data name="BtnRefreshAll" xml:space="preserve"><value>Tümünü Kontrol Et &amp; Yenile</value></data>
+  <data name="SidebarLiveSessionTitle" xml:space="preserve"><value>ANTIGRAVITY OTURUMU</value></data>
+  <data name="SidebarRunning" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="SidebarStopped" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="SidebarNoSession" xml:space="preserve"><value>Oturum tespit edilmedi</value></data>
+  <data name="SwitchModeHintDryRun" xml:space="preserve"><value>Güvenli Test Modu açık: Antigravity kapatılmaz, işlemler test klasöründe simüle edilir.</value></data>
+  <data name="SwitchModeHintLive" xml:space="preserve"><value>Canlı Mod açık: Antigravity kapatılır, yedek alınır ve hesap gerçek olarak değiştirilir.</value></data>
+  <data name="SelectedAccountEmptyTitle" xml:space="preserve"><value>Bir hesap seçin</value></data>
+  <data name="LastSwitchAuditTitle" xml:space="preserve"><value>SON GEÇİŞ KAYDI</value></data>
+  <data name="ModelCatalogTitle" xml:space="preserve"><value>AKTİF MODEL AİLELERİ VE SEVİYELER</value></data>
+  <data name="PoolGeminiTitle" xml:space="preserve"><value>Gemini Modelleri</value></data>
+  <data name="PoolClaudeTitle" xml:space="preserve"><value>Claude &amp; GPT Modelleri</value></data>
+  <data name="BadgeDesktopActive" xml:space="preserve"><value>MASAÜSTÜ AKTİF</value></data>
+  <data name="MsgImportedActiveSession" xml:space="preserve"><value>Antigravity'deki aktif oturum ({0}) kasaya aktarıldı.</value></data>
+  <data name="MsgNoActiveSessionFound" xml:space="preserve"><value>Antigravity'de aktif oturum bulunamadı.</value></data>
+  <data name="BtnSwitchAccount" xml:space="preserve"><value>Bu Hesaba Geç</value></data>
+  <data name="BtnActiveNow" xml:space="preserve"><value>Aktif Hesap</value></data>
+  <data name="BtnSyncAccount" xml:space="preserve"><value>Kontrol Et</value></data>
+  <data name="BtnDeleteAccount" xml:space="preserve"><value>Sil</value></data>
+  <data name="BtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="BtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="BtnSave" xml:space="preserve"><value>Onayla</value></data>
+  <data name="BtnOpenLogsFolder" xml:space="preserve"><value>Log Klasörü</value></data>
+  <data name="BtnOpenBackupsFolder" xml:space="preserve"><value>Yedek Klasörü</value></data>
+  <data name="BtnClearLogs" xml:space="preserve"><value>Logları Temizle</value></data>
+
+  <data name="StatusActive" xml:space="preserve"><value>AKTİF</value></data>
+  <data name="StatusStandby" xml:space="preserve"><value>HAZIR</value></data>
+  <data name="StatusCoolingDown" xml:space="preserve"><value>SOĞUMADA</value></data>
+  <data name="StatusExpired" xml:space="preserve"><value>SÜRESİ DOLDU</value></data>
+  <data name="StatusAuthError" xml:space="preserve"><value>YETKİ HATASI</value></data>
+
+  <data name="EmptyTitle" xml:space="preserve"><value>Henüz Eklenmiş Hesap Yok</value></data>
+  <data name="EmptyDesc" xml:space="preserve"><value>Google hesabınızla giriş yapın veya elinizdeki Refresh Token'ı ekleyin. GravityShift token'ları arka planda otomatik canlı tutar ve tüm model kotalarını takip eder.</value></data>
+  <data name="ActiveBannerTitle" xml:space="preserve"><value>AKTİF KULLANILAN HESAP</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Hesap adı veya e-posta ara...</value></data>
+
+  <data name="FamilyArgon" xml:space="preserve"><value>Argon / Gemini 4</value></data>
+  <data name="FamilyClaude" xml:space="preserve"><value>Claude 4.6 / 3P</value></data>
+  <data name="FamilyGemini" xml:space="preserve"><value>Gemini Pro &amp; Flash</value></data>
+  <data name="FamilyImage" xml:space="preserve"><value>Görsel Üretim</value></data>
+  <data name="Window5h" xml:space="preserve"><value>5s</value></data>
+  <data name="Window5hLong" xml:space="preserve"><value>5 Saatlik Kota</value></data>
+  <data name="WindowWeekly" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="WindowWeeklyLong" xml:space="preserve"><value>Haftalık Kota</value></data>
+  <data name="SubModelsExpanderTitle" xml:space="preserve"><value>Tüm Modelleri ve Detaylı Kotaları Göster</value></data>
+  <data name="ResetLabel" xml:space="preserve"><value>Yenileme</value></data>
+  <data name="ReadyLabel" xml:space="preserve"><value>Hazır</value></data>
+  <data name="LastSyncLabel" xml:space="preserve"><value>Son Kontrol</value></data>
+  <data name="NeverSynced" xml:space="preserve"><value>Kontrol edilmedi</value></data>
+  <data name="TokenHealthy" xml:space="preserve"><value>Token Canlı • Otomatik Koruma</value></data>
+  <data name="TokenNeedsRefresh" xml:space="preserve"><value>Token Yenileme Gerekiyor</value></data>
+  <data name="TokenError" xml:space="preserve"><value>Yetki Hatası — Tekrar Giriş Yapın</value></data>
+
+  <data name="AddDialogTitle" xml:space="preserve"><value>Antigravity Hesabı Ekle</value></data>
+  <data name="AddDialogSubtitle" xml:space="preserve"><value>Tek tıkla Google üzerinden giriş yapın. Token'lar şifreli olarak saklanır ve ölmemesi için otomatik yenilenir.</value></data>
+  <data name="FieldAccountLabel" xml:space="preserve"><value>Hesap Adı (İsteğe bağlı)</value></data>
+  <data name="FieldAccountLabelPlaceholder" xml:space="preserve"><value>Boş bırakılırsa Google e-postanızdan otomatik ad verilir</value></data>
+  <data name="BtnStartOAuth" xml:space="preserve"><value>Google ile Giriş Yap (Tarayıcıda Aç)</value></data>
+  <data name="OAuthListeningMsg" xml:space="preserve"><value>Tarayıcıda giriş bekleniyor (http://127.0.0.1:51121/callback)...</value></data>
+  <data name="ExpanderManualTitle" xml:space="preserve"><value>Alternatif: Refresh Token veya Callback URL ile Ekle</value></data>
+  <data name="FieldRefreshToken" xml:space="preserve"><value>Refresh Token</value></data>
+  <data name="FieldCallbackUrl" xml:space="preserve"><value>Callback URL veya Yetki Kodu</value></data>
+  <data name="BtnImportToken" xml:space="preserve"><value>Token'ı Doğrula ve Ekle</value></data>
+  <data name="BtnCompleteManualOAuth" xml:space="preserve"><value>Callback URL ile Tamamla</value></data>
+
+  <data name="LogsTitle" xml:space="preserve"><value>Sistem Logları ve Kota Geçmişi</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Token yenilemelerini, kalan kota yüzdelerini, hesap geçişlerini ve hataları kalıcı olarak kaydeder.</value></data>
+  <data name="LogsSearchPlaceholder" xml:space="preserve"><value>Loglarda e-posta veya mesaj ara...</value></data>
+  <data name="LogsEmpty" xml:space="preserve"><value>Henüz kayıtlı sistem logu yok.</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="FilterQuota" xml:space="preserve"><value>Kotalar</value></data>
+  <data name="FilterToken" xml:space="preserve"><value>Token</value></data>
+  <data name="FilterSwitch" xml:space="preserve"><value>Geçişler</value></data>
+  <data name="FilterError" xml:space="preserve"><value>Hatalar</value></data>
+
+  <data name="SettingsTitle" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="SettingsAppearance" xml:space="preserve"><value>Görünüm ve Dil</value></data>
+  <data name="SettingsThemeLabel" xml:space="preserve"><value>Tema</value></data>
+  <data name="SettingsLangLabel" xml:space="preserve"><value>Dil</value></data>
+  <data name="SettingsKeepAliveTitle" xml:space="preserve"><value>Hesap Koruma ve Otomatik Kontrol</value></data>
+  <data name="SettingsAutoRefreshTitle" xml:space="preserve"><value>Otomatik Token Yenileme ve Kota Takibi</value></data>
+  <data name="SettingsAutoRefreshDesc" xml:space="preserve"><value>Hesapların ölmemesi için süresi dolmadan OAuth token'larını yeniler ve kotaları arka planda günceller.</value></data>
+  <data name="SettingsRefreshIntervalTitle" xml:space="preserve"><value>Kontrol Aralığı (Dakika)</value></data>
+  <data name="SettingsInjectionSafety" xml:space="preserve"><value>Hesap Geçişi ve Güvenlik</value></data>
+  <data name="SettingsDryRunTitle" xml:space="preserve"><value>Güvenli Test Modu (Dry-Run)</value></data>
+  <data name="SettingsDryRunDesc" xml:space="preserve"><value>Açıkken geçiş işlemleri açık olan Antigravity IDE'ye dokunmadan güvenli test klasöründe simüle edilir.</value></data>
+  <data name="SettingsAutoRelaunchTitle" xml:space="preserve"><value>Geçiş Sonrası Antigravity'yi Otomatik Başlat</value></data>
+  <data name="SettingsTrayTitle" xml:space="preserve"><value>Kapatınca Sistem Tepsisine Küçült</value></data>
+  <data name="SettingsExePathTitle" xml:space="preserve"><value>Antigravity.exe Dosya Yolu</value></data>
+  <data name="SettingsAppDataPathTitle" xml:space="preserve"><value>Antigravity AppData Yolu</value></data>
+  <data name="SettingsAboutTitle" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="SettingsAboutDesc" xml:space="preserve"><value>GravityShift — Hasan Berat Yıldız (HBY Software) tarafından geliştirilmiştir. MIT Lisansı ile açık kaynaklıdır.</value></data>
+
+  <data name="TrayOpenWindow" xml:space="preserve"><value>GravityShift'i Aç</value></data>
+  <data name="TrayRefreshQuotas" xml:space="preserve"><value>Tümünü Kontrol Et &amp; Yenile</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Çıkış</value></data>
+  <data name="TrayMinimizedTip" xml:space="preserve"><value>GravityShift sistem tepsisinde hesapları canlı tutmaya devam ediyor.</value></data>
+
+  <data name="ConfirmLiveTitle" xml:space="preserve"><value>Canlı Hesap Geçişini Onayla</value></data>
+  <data name="ConfirmLiveMessage" xml:space="preserve"><value>Canlı Mod çalışan Antigravity.exe süreçlerini kapatacak, yedek alacak ve aktif hesabı {0} olarak değiştirecek. Devam edilsin mi?</value></data>
+  <data name="ConfirmDisableDryRunTitle" xml:space="preserve"><value>Canlı Geçiş Moduna Geçilsin mi?</value></data>
+  <data name="ConfirmDisableDryRunMsg" xml:space="preserve"><value>Güvenli Test Modunu kapatmak hesap değiştirirken Antigravity.exe'nin kapatılmasına ve %APPDATA%\Antigravity üzerinde gerçek değişiklik yapılmasına izin verir.</value></data>
+
+  <data name="MsgSyncSuccess" xml:space="preserve"><value>{0} hesap için token yenilendi ve kotalar güncellendi.</value></data>
+  <data name="MsgDryRunInjected" xml:space="preserve"><value>{0} için güvenli test geçişi tamamlandı (Dry-Run kum havuzu ve yedek güncellendi).</value></data>
+  <data name="MsgLiveInjected" xml:space="preserve"><value>Aktif Antigravity hesabı {0} olarak değiştirildi.</value></data>
+  <data name="MsgAccountAdded" xml:space="preserve"><value>{0} hesabı doğrulandı ve güvenle kaydedildi.</value></data>
+  <data name="MsgAccountRemoved" xml:space="preserve"><value>{0} hesabı kaldırıldı.</value></data>
+</root>

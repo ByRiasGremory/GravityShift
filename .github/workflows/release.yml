@@ -1,0 +1,60 @@
+name: Release GravityShift (PUBLIC_OSS)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Self-Contained WinUI 3 Bundle
+        shell: pwsh
+        run: ./scripts/publish-release.ps1 -OutputDir publish/win-x64-release
+
+      - name: Package Portable ZIP & SHA-256
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag || github.ref_name }}"
+          $zipName = "GravityShift-OSS-$tag-win-x64-portable.zip"
+          Compress-Archive -Path "publish/win-x64-release/*" -DestinationPath $zipName -Force
+          $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+          echo "ZIP_SHA256=$hash" >> $env:GITHUB_ENV
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ZIP_NAME }}
+            SHA256SUMS.txt
+          body: |
+            ## GravityShift ${{ github.ref_name }} (Open-Source Edition)
+
+            - **Official Windows Installer & VirusTotal Verification:** https://gravity-shift.que.ink/download
+            - **Interactive Demo & 8-Language Video Walkthrough:** https://gravity-shift.que.ink/demo
+            - **Documentation:** https://gravity-shift.que.ink/docs
+
+            ### SHA-256 Checksum (`${{ env.ZIP_NAME }}`)
+            ```
+            ${{ env.ZIP_SHA256 }}
+            ```

@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AntigravityAccountSwitcher.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:AntigravityAccountSwitcher.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18" Padding="28,16,28,32" MaxWidth="920" HorizontalAlignment="Left">
+
+            <!-- Header Bar -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="{x:Bind Loc.SettingsTitle, Mode=OneWay}" FontSize="24" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                    <TextBlock Text="{x:Bind Loc.SettingsSubtitle, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Style="{StaticResource LabSecondaryButtonStyle}" Click="OnOpenDataFolderClick">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="13" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsBtnOpenDataFolder, Mode=OneWay}" FontSize="12.5" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource LabSecondaryButtonStyle}" Click="OnOpenAboutClick">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsBtnOpenAbout, Mode=OneWay}" FontSize="12.5" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 0. GravityShift Cloud & Connected Devices (hidden in Public OSS edition) -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="0" Visibility="Collapsed">
+                <StackPanel>
+                    <Border Height="3" CornerRadius="14,14,0,0" Background="{ThemeResource LabAccentGradientBrush}" />
+                    <StackPanel Spacing="14" Padding="22,20">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{ThemeResource LabAccentCyanSubtleBrush}">
+                                <FontIcon Glyph="&#xE753;" FontSize="19" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Loc.CloudSettingsTitle, Mode=OneWay}" FontSize="15.5" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                <TextBlock Text="{x:Bind Loc.CloudSettingsSubtitle, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Border Grid.Column="2" Background="{ThemeResource LabAccentVioletSubtleBrush}" BorderBrush="{ThemeResource LabAccentVioletBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                                <TextBlock Text="RSA-OAEP + AES-GCM" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <TextBlock Text="{x:Bind Loc.CloudSyncModeLabel, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" Width="250" SelectedIndex="{x:Bind ViewModel.SelectedSyncModeIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Bind Loc.CloudModeLocalOnly, Mode=OneWay}" />
+                                <ComboBoxItem Content="{x:Bind Loc.CloudModeOfficial, Mode=OneWay}" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <TextBlock Text="{x:Bind Loc.CloudCustomDeviceNameLabel, Mode=OneWay}" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Width="250" Text="{x:Bind ViewModel.CloudCustomDeviceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{x:Bind Loc.CloudSyncPrefsTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                <TextBlock Text="{x:Bind Loc.CloudSyncPrefsDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.SyncAppearancePreferences, Mode=TwoWay}" />
+                        </Grid>
+
+                        <!-- Not Signed In Callout -->
+                        <StackPanel Orientation="Horizontal" Spacing="10" Visibility="{x:Bind ViewModel.NotSignedInVisibility, Mode=OneWay}">
+                            <Button
+                                Style="{StaticResource LabPrimaryButtonStyle}"
+                                Padding="16,9"
+                                Click="OnOpenCloudAuthClick"
+                                IsEnabled="{x:Bind ViewModel.IsNotCloudBusy, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE753;" FontSize="14" />
+                                    <TextBlock Text="{x:Bind Loc.CloudSignInBtn, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Signed In Cloud Session & Devices -->
+                        <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.SignedInVisibility, Mode=OneWay}">
+                            <Border
+                                Background="{ThemeResource LabCardElevatedBrush}"
+                                BorderBrush="{ThemeResource LabCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="14">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel Spacing="3">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Ellipse Width="8" Height="8" Fill="{ThemeResource LabHealthyEmeraldBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind ViewModel.CloudAccountEmail, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                            <Border
+                                                Visibility="{x:Bind ViewModel.CloudUnreadDisplay, Mode=OneWay, Converter={StaticResource StringToVis}}"
+                                                Background="{ThemeResource LabAccentCyanSubtleBrush}"
+                                                CornerRadius="6" Padding="7,2">
+                                                <TextBlock Text="{x:Bind ViewModel.CloudUnreadDisplay, Mode=OneWay}" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{x:Bind ViewModel.CloudServerDisplay, Mode=OneWay}" FontSize="11.5" FontFamily="Consolas" Foreground="{ThemeResource LabMutedTextBrush}" />
+                                        <TextBlock Text="{x:Bind ViewModel.CloudLastSyncDisplay, Mode=OneWay}" FontSize="11.5" Foreground="{ThemeResource LabSecondaryTextBrush}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource LabPrimaryButtonStyle}" Padding="12,7"
+                                                Command="{x:Bind ViewModel.SyncCloudNowCommand}"
+                                                IsEnabled="{x:Bind ViewModel.IsNotCloudBusy, Mode=OneWay}">
+                                            <TextBlock Text="{x:Bind Loc.CloudSyncNowBtn, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                                        </Button>
+                                        <Button Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,7"
+                                                Command="{x:Bind ViewModel.OpenWebPortalCommand}">
+                                            <TextBlock Text="{x:Bind Loc.CloudOpenPortalBtn, Mode=OneWay}" FontSize="12" />
+                                        </Button>
+                                        <Button Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,7"
+                                                Command="{x:Bind ViewModel.RefreshDevicesCommand}"
+                                                IsEnabled="{x:Bind ViewModel.IsNotCloudBusy, Mode=OneWay}">
+                                            <TextBlock Text="{x:Bind Loc.CloudRefreshDevicesBtn, Mode=OneWay}" FontSize="12" />
+                                        </Button>
+                                        <Button Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,7"
+                                                Click="OnSignOutCloudClick"
+                                                IsEnabled="{x:Bind ViewModel.IsNotCloudBusy, Mode=OneWay}">
+                                            <TextBlock Text="{x:Bind Loc.CloudSignOutBtn, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabDangerCrimsonBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="{x:Bind Loc.CloudDevicesTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" />
+
+                            <TextBlock
+                                Text="{x:Bind Loc.CloudDevicesEmpty, Mode=OneWay}"
+                                FontSize="12"
+                                Foreground="{ThemeResource LabMutedTextBrush}"
+                                Visibility="{x:Bind ViewModel.HasNoDevices, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.CloudDevices}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="8" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CloudDeviceDisplayItem">
+                                        <Border
+                                            Background="{ThemeResource LabCardElevatedBrush}"
+                                            BorderBrush="{ThemeResource LabCardBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="12,10">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                <StackPanel Spacing="2">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <FontIcon Glyph="&#xE7F4;" FontSize="13.5" Foreground="{ThemeResource LabAccentCyanBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{x:Bind DeviceName}" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                                        <Border Visibility="{x:Bind CurrentBadgeVisibility}" Background="{ThemeResource LabHealthyEmeraldSubtleBrush}" CornerRadius="5" Padding="6,1">
+                                                            <TextBlock Text="{x:Bind CurrentBadgeText}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                                                        </Border>
+                                                        <Border Visibility="{x:Bind RevokedBadgeVisibility}" Background="{ThemeResource LabDangerCrimsonSubtleBrush}" CornerRadius="5" Padding="6,1">
+                                                            <TextBlock Text="{x:Bind RevokedBadgeText}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource LabDangerCrimsonBrush}" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{x:Bind HardwareLine}" FontSize="11.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind LastSeenLine}" FontSize="11" Foreground="{ThemeResource LabMutedTextBrush}" />
+                                                </StackPanel>
+
+                                                <Button
+                                                    Grid.Column="1"
+                                                    Visibility="{x:Bind RevokeButtonVisibility}"
+                                                    Style="{StaticResource LabSecondaryButtonStyle}"
+                                                    Padding="10,6"
+                                                    Tag="{x:Bind Id}"
+                                                    Click="OnRevokeDeviceClick"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind RevokeButtonText}" FontSize="11.5" Foreground="{ThemeResource LabDangerCrimsonBrush}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+
+                        <ProgressBar
+                            IsIndeterminate="True"
+                            Visibility="{x:Bind ViewModel.IsCloudBusy, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                        <InfoBar
+                            x:Name="CloudStatusBar"
+                            IsOpen="False"
+                            IsClosable="True" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 1. Encrypted Portable Backup & Restore (AES-256-GCM) -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="0">
+                <StackPanel>
+                    <Border Height="3" CornerRadius="14,14,0,0" Background="{ThemeResource LabAccentGradientBrush}" />
+                    <StackPanel Spacing="14" Padding="22,20">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{ThemeResource LabAccentCyanSubtleBrush}">
+                                <FontIcon Glyph="&#xE72E;" FontSize="19" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Loc.SettingsBackupTitle, Mode=OneWay}" FontSize="15.5" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                                <TextBlock Text="{x:Bind Loc.BackupSecurityNote, Mode=OneWay}" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            </StackPanel>
+
+                            <Border Grid.Column="2" Background="{ThemeResource LabHealthyEmeraldSubtleBrush}" BorderBrush="{ThemeResource LabHealthyEmeraldBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                                <TextBlock Text="AES-256-GCM" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                            </Border>
+                        </Grid>
+
+                        <TextBlock
+                            Text="{x:Bind Loc.SettingsBackupDesc, Mode=OneWay}"
+                            FontSize="12.5"
+                            Foreground="{ThemeResource LabSecondaryTextBrush}"
+                            TextWrapping="Wrap" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Style="{StaticResource LabPrimaryButtonStyle}" Padding="16,9" Click="OnExportEncryptedBackupClick">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                                    <TextBlock Text="{x:Bind Loc.SettingsBackupExportBtn, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource LabSecondaryButtonStyle}" Padding="16,9" Click="OnImportEncryptedBackupClick">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE896;" FontSize="14" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                                    <TextBlock Text="{x:Bind Loc.SettingsBackupImportBtn, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <InfoBar
+                            x:Name="BackupStatusBar"
+                            IsOpen="False"
+                            IsClosable="True" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Appearance & Language -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,20">
+                <StackPanel Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource LabAccentVioletSubtleBrush}">
+                            <FontIcon Glyph="&#xE790;" FontSize="16" Foreground="{ThemeResource LabAccentVioletBrush}" />
+                        </Border>
+                        <TextBlock Text="{x:Bind Loc.SettingsAppearance, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{x:Bind Loc.SettingsThemeLabel, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            IsOn="{x:Bind ViewModel.IsDarkTheme, Mode=TwoWay}"
+                            OnContent="{x:Bind Loc.ThemeDark, Mode=OneWay}"
+                            OffContent="{x:Bind Loc.ThemeLight, Mode=OneWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{x:Bind Loc.SettingsLangLabel, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Column="1" Width="240" SelectedIndex="{x:Bind ViewModel.SelectedLanguageIndex, Mode=TwoWay}">
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/tr.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="TR — Türkçe" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/us.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="EN — English (US)" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/de.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="DE — Deutsch" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/ru.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="RU — Русский" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/cn.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="ZH — 中文 (简体)" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/es.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="ES — Español" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/fr.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="FR — Français" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="22" Height="15" CornerRadius="3" BorderBrush="{ThemeResource LabCardBorderBrush}" BorderThickness="1">
+                                        <Image Source="ms-appx:///Assets/Flags/jp.png" Stretch="UniformToFill" />
+                                    </Border>
+                                    <TextBlock Text="JA — 日本語" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ComboBoxItem>
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Account Keep-Alive & Quota Monitoring -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,20">
+                <StackPanel Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource LabHealthyEmeraldSubtleBrush}">
+                            <FontIcon Glyph="&#xE9D2;" FontSize="16" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                        </Border>
+                        <TextBlock Text="{x:Bind Loc.SettingsKeepAliveTitle, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsAutoRefreshTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsAutoRefreshDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.AutoRefreshEnabled, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{x:Bind Loc.SettingsRefreshIntervalTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                        <NumberBox
+                            Grid.Column="1"
+                            Width="136"
+                            Minimum="1"
+                            Maximum="60"
+                            SpinButtonPlacementMode="Inline"
+                            Value="{x:Bind ViewModel.AutoRefreshIntervalMinutes, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <TextBlock Text="{x:Bind Loc.SettingsBackgroundTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsStartWithWindowsTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsStartWithWindowsDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsStartMinimizedTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsStartMinimizedDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.StartMinimizedToTray, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.StartWithWindows, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Account Switching & Safety -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,20">
+                <StackPanel Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource LabWarningAmberSubtleBrush}">
+                            <FontIcon Glyph="&#xE8AB;" FontSize="16" Foreground="{ThemeResource LabWarningAmberBrush}" />
+                        </Border>
+                        <TextBlock Text="{x:Bind Loc.SettingsInjectionSafety, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsSwitchTargetLabel, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsSwitchTargetDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="250" SelectedIndex="{x:Bind ViewModel.SelectedTargetModeIndex, Mode=TwoWay}" VerticalAlignment="Center">
+                            <ComboBoxItem Content="{x:Bind Loc.SwitchTargetBoth, Mode=OneWay}" />
+                            <ComboBoxItem Content="{x:Bind Loc.SwitchTargetAppOnly, Mode=OneWay}" />
+                            <ComboBoxItem Content="{x:Bind Loc.SwitchTargetIdeOnly, Mode=OneWay}" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsDryRunTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabHealthyEmeraldBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsDryRunDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="DryRunToggle"
+                            Grid.Column="1"
+                            IsOn="{x:Bind ViewModel.IsDryRunMode, Mode=TwoWay}"
+                            Toggled="OnDryRunToggled" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsConfirmSwitchTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsConfirmSwitchDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.ConfirmBeforeLiveSwitch, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <TextBlock Text="{x:Bind Loc.SettingsAutoRelaunchTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.AutoRelaunchAntigravity, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <TextBlock Text="{x:Bind Loc.SettingsTrayTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.MinimizeToTrayOnClose, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="{x:Bind Loc.SettingsPathsSectionTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,6" Click="OnAutoDetectPathsClick">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE721;" FontSize="12.5" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                <TextBlock Text="{x:Bind Loc.SettingsAutoDetectBtn, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Desktop App Paths Group -->
+                    <TextBlock Text="{x:Bind Loc.SettingsDesktopGroupTitle, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" Margin="0,4,0,-6" />
+
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{x:Bind Loc.SettingsExePathTitle, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ExePathStatusText, Mode=OneWay}" FontSize="11.5" FontWeight="Bold" Foreground="{x:Bind ViewModel.ExePathStatusBrush, Mode=OneWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox
+                                Text="{x:Bind ViewModel.AntigravityExecutablePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                FontFamily="Consolas" />
+                            <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,8" Click="OnBrowseExeClick">
+                                <TextBlock Text="{x:Bind Loc.SettingsBrowseBtn, Mode=OneWay}" FontSize="12" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{x:Bind Loc.SettingsAppDataPathTitle, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.AppDataPathStatusText, Mode=OneWay}" FontSize="11.5" FontWeight="Bold" Foreground="{x:Bind ViewModel.AppDataPathStatusBrush, Mode=OneWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox
+                                Text="{x:Bind ViewModel.AntigravityAppDataPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                FontFamily="Consolas" />
+                            <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,8" Click="OnBrowseAppDataClick">
+                                <TextBlock Text="{x:Bind Loc.SettingsBrowseBtn, Mode=OneWay}" FontSize="12" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Antigravity IDE Paths Group -->
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.4" Margin="0,4" />
+                    <TextBlock Text="{x:Bind Loc.SettingsIdeGroupTitle, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource LabAccentVioletBrush}" Margin="0,0,0,-6" />
+
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{x:Bind Loc.SettingsIdeExePathTitle, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.IdeExePathStatusText, Mode=OneWay}" FontSize="11.5" FontWeight="Bold" Foreground="{x:Bind ViewModel.IdeExePathStatusBrush, Mode=OneWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox
+                                Text="{x:Bind ViewModel.AntigravityIdeExecutablePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                FontFamily="Consolas" />
+                            <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,8" Click="OnBrowseIdeExeClick">
+                                <TextBlock Text="{x:Bind Loc.SettingsBrowseBtn, Mode=OneWay}" FontSize="12" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{x:Bind Loc.SettingsIdeStateDbPathTitle, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource LabSecondaryTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.IdeStateDbPathStatusText, Mode=OneWay}" FontSize="11.5" FontWeight="Bold" Foreground="{x:Bind ViewModel.IdeStateDbPathStatusBrush, Mode=OneWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox
+                                Text="{x:Bind ViewModel.AntigravityIdeStateDbPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                FontFamily="Consolas" />
+                            <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Padding="12,8" Click="OnBrowseIdeStateDbClick">
+                                <TextBlock Text="{x:Bind Loc.SettingsBrowseBtn, Mode=OneWay}" FontSize="12" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <InfoBar x:Name="PathDetectInfoBar" IsOpen="False" IsClosable="True" />
+                </StackPanel>
+            </Border>
+
+            <!-- 5. Software Updates -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,20">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource LabAccentCyanSubtleBrush}">
+                            <FontIcon Glyph="&#xE895;" FontSize="16" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                        </Border>
+                        <TextBlock Text="{x:Bind Loc.SettingsUpdatesTitle, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.SettingsAutoCheckUpdatesTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsAutoCheckUpdatesDesc, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.AutoCheckUpdates, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Background="{ThemeResource LabAccentCyanSubtleBrush}" CornerRadius="6" Padding="10,4">
+                                <TextBlock x:Name="CurrentVersionBadge" Text="v1.0.0" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            </Border>
+                            <TextBlock x:Name="UpdateSourceLabel" Text="GravityShift Cloud" FontSize="12" Foreground="{ThemeResource LabMutedTextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button x:Name="CheckUpdatesBtn" Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Click="OnCheckUpdatesClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE72C;" FontSize="13" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                <TextBlock Text="{x:Bind Loc.BtnCheckUpdates, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 6. About & Open Source -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,18">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Bind Loc.SettingsAboutTitle, Mode=OneWay}" Style="{StaticResource LabSectionHeaderTextStyle}" />
+                        <TextBlock Text="{x:Bind Loc.SettingsAboutDesc, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource LabSecondaryTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Style="{StaticResource LabSecondaryButtonStyle}" Click="OnOpenAboutClick" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                            <TextBlock Text="{x:Bind Loc.SettingsBtnOpenAbout, Mode=OneWay}" FontSize="12.5" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

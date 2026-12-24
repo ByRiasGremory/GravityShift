@@ -1,0 +1,26 @@
+## .NET / Visual Studio / WinUI 3
+bin/
+obj/
+publish/
+installer/output/
+installer/staging/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+*.tmp
+
+## Local Secrets / Vault / Backups
+*.dat
+*.gsbackup
+*.pfx
+*.snk
+.env
+.env.*
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

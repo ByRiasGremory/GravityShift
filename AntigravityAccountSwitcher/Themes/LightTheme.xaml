@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Clean Porcelain — Light Mode Palette -->
+    <Color x:Key="LabBackgroundColor">#F4F6FA</Color>
+    <Color x:Key="LabSidebarBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="LabSurfaceColor">#FFFFFF</Color>
+    <Color x:Key="LabCardBackgroundColor">#FFFFFF</Color>
+    <Color x:Key="LabCardElevatedColor">#F8FAFC</Color>
+    <Color x:Key="LabCardSelectedColor">#EFF6FF</Color>
+    <Color x:Key="LabCardBorderColor">#E2E8F0</Color>
+    <Color x:Key="LabHeaderBackgroundColor">#FFFFFF</Color>
+
+    <Color x:Key="LabAccentCyanColor">#0284C7</Color>
+    <Color x:Key="LabAccentVioletColor">#6366F1</Color>
+    <Color x:Key="LabHealthyEmeraldColor">#059669</Color>
+    <Color x:Key="LabWarningAmberColor">#D97706</Color>
+    <Color x:Key="LabDangerCrimsonColor">#DC2626</Color>
+
+    <Color x:Key="LabPrimaryTextColor">#0F172A</Color>
+    <Color x:Key="LabSecondaryTextColor">#475569</Color>
+    <Color x:Key="LabMutedTextColor">#64748B</Color>
+
+    <SolidColorBrush x:Key="LabBackgroundBrush" Color="#F4F6FA" />
+    <SolidColorBrush x:Key="LabSidebarBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="LabSurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="LabCardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="LabCardElevatedBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="LabCardSelectedBrush" Color="#EFF6FF" />
+    <SolidColorBrush x:Key="LabCardBorderBrush" Color="#DCE4F0" />
+    <SolidColorBrush x:Key="LabHeaderBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="LabInputBackgroundBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="LabTrackBackgroundBrush" Color="#E2E8F0" />
+
+    <SolidColorBrush x:Key="LabAccentCyanBrush" Color="#0284C7" />
+    <SolidColorBrush x:Key="LabAccentCyanHighlightBrush" Color="#0284C7" />
+    <SolidColorBrush x:Key="LabAccentCyanSubtleBrush" Color="#160284C7" />
+    <SolidColorBrush x:Key="LabAccentVioletBrush" Color="#6366F1" />
+    <SolidColorBrush x:Key="LabAccentVioletSubtleBrush" Color="#166366F1" />
+
+    <SolidColorBrush x:Key="LabHealthyEmeraldBrush" Color="#059669" />
+    <SolidColorBrush x:Key="LabHealthyEmeraldSubtleBrush" Color="#18059669" />
+    <SolidColorBrush x:Key="LabWarningAmberBrush" Color="#D97706" />
+    <SolidColorBrush x:Key="LabWarningAmberSubtleBrush" Color="#18D97706" />
+    <SolidColorBrush x:Key="LabDangerCrimsonBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="LabDangerCrimsonSubtleBrush" Color="#18DC2626" />
+
+    <SolidColorBrush x:Key="LabPrimaryTextBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="LabSecondaryTextBrush" Color="#475569" />
+    <SolidColorBrush x:Key="LabMutedTextBrush" Color="#64748B" />
+    <SolidColorBrush x:Key="LabOnAccentTextBrush" Color="#FFFFFF" />
+
+    <LinearGradientBrush x:Key="LabAccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0284C7" Offset="0.0" />
+        <GradientStop Color="#6366F1" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LabActiveBannerGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFF" Offset="0.0" />
+        <GradientStop Color="#F0F9FF" Offset="0.55" />
+        <GradientStop Color="#EEF2FF" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LabWorkspaceBackdropBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EFF3F9" Offset="0.0" />
+        <GradientStop Color="#F8FAFC" Offset="0.52" />
+        <GradientStop Color="#EEF2FF" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LabSidebarGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0.0" />
+        <GradientStop Color="#F8FAFC" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LabCardSurfaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0.0" />
+        <GradientStop Color="#FBFCFE" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LabPrimaryButtonGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0284C7" Offset="0.0" />
+        <GradientStop Color="#2563EB" Offset="0.52" />
+        <GradientStop Color="#4F46E5" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="LabPrimaryButtonForegroundBrush" Color="#FFFFFF" />
+
+    <LinearGradientBrush x:Key="LabSubtleTopGlowBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="Transparent" Offset="0.0" />
+        <GradientStop Color="#550284C7" Offset="0.35" />
+        <GradientStop Color="#556366F1" Offset="0.65" />
+        <GradientStop Color="Transparent" Offset="1.0" />
+    </LinearGradientBrush>
+</ResourceDictionary>

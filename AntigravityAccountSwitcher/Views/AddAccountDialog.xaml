@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="AntigravityAccountSwitcher.Views.AddAccountDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="{x:Bind ViewModel.DialogTitleText, Mode=OneWay}"
+    CloseButtonText="{x:Bind Loc.BtnClose, Mode=OneWay}"
+    DefaultButton="None"
+    Background="{ThemeResource LabSurfaceBrush}"
+    BorderBrush="{ThemeResource LabCardBorderBrush}">
+
+    <StackPanel Width="460" Spacing="14" Padding="0,4,0,0">
+        <TextBlock
+            Text="{x:Bind ViewModel.DialogSubtitleText, Mode=OneWay}"
+            Foreground="{ThemeResource LabSecondaryTextBrush}"
+            TextWrapping="Wrap"
+            FontSize="13" />
+
+        <TextBox
+            Header="{x:Bind Loc.FieldAccountLabel, Mode=OneWay}"
+            PlaceholderText="{x:Bind Loc.FieldAccountLabelPlaceholder, Mode=OneWay}"
+            Text="{x:Bind ViewModel.Label, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            CornerRadius="10" />
+
+        <!-- Primary Choice: Open in Browser OR Copy Authorization Link -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button
+                Grid.Column="0"
+                Style="{StaticResource LabPrimaryButtonStyle}"
+                HorizontalAlignment="Stretch"
+                Padding="14,11"
+                Command="{x:Bind ViewModel.StartBrowserOAuthCommand}"
+                IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE774;" FontSize="15" />
+                    <TextBlock Text="{x:Bind Loc.BtnStartOAuth, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Grid.Column="1"
+                Style="{StaticResource LabSecondaryButtonStyle}"
+                HorizontalAlignment="Stretch"
+                Padding="14,11"
+                Click="OnCopyAuthLinkClick"
+                IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8C8;" FontSize="14" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                    <TextBlock Text="{x:Bind Loc.BtnCopyAuthLink, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Copyable Authorization Link Box -->
+        <StackPanel Spacing="6">
+            <TextBlock
+                Text="{x:Bind Loc.FieldAuthLink, Mode=OneWay}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource LabSecondaryTextBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBox
+                    Grid.Column="0"
+                    IsReadOnly="True"
+                    FontFamily="Consolas"
+                    FontSize="11.5"
+                    CornerRadius="8"
+                    Text="{x:Bind ViewModel.AuthorizationUrl, Mode=OneWay}" />
+
+                <Button
+                    Grid.Column="1"
+                    Style="{StaticResource LabSecondaryButtonStyle}"
+                    Padding="10,7"
+                    Command="{x:Bind ViewModel.RegenerateAuthLinkCommand}"
+                    IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind Loc.BtnRefreshAuthLink, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                </Button>
+            </Grid>
+
+            <TextBlock
+                Text="{x:Bind Loc.AddDialogLinkTip, Mode=OneWay}"
+                FontSize="11.5"
+                Foreground="{ThemeResource LabMutedTextBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Feedback Banner (Link Copied / Refreshed) -->
+        <Border
+            Visibility="{x:Bind ViewModel.InfoMessage, Mode=OneWay, Converter={StaticResource StringToVis}}"
+            Background="{ThemeResource LabHealthyEmeraldSubtleBrush}"
+            BorderBrush="{ThemeResource LabHealthyEmeraldBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource LabHealthyEmeraldBrush}" VerticalAlignment="Center" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.InfoMessage, Mode=OneWay}"
+                    Foreground="{ThemeResource LabPrimaryTextBrush}"
+                    TextWrapping="Wrap"
+                    FontSize="12" />
+            </StackPanel>
+        </Border>
+
+        <!-- Loopback Listening Banner -->
+        <Border
+            Visibility="{x:Bind ViewModel.IsListeningLoopback, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            Background="{ThemeResource LabAccentCyanSubtleBrush}"
+            BorderBrush="{ThemeResource LabAccentCyanBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <ProgressRing IsActive="{x:Bind ViewModel.IsListeningLoopback, Mode=OneWay}" Width="18" Height="18" />
+                <TextBlock
+                    Text="{x:Bind Loc.OAuthListeningMsg, Mode=OneWay}"
+                    Foreground="{ThemeResource LabPrimaryTextBrush}"
+                    TextWrapping="Wrap"
+                    FontSize="12" />
+            </StackPanel>
+        </Border>
+
+        <!-- Clean Collapsible Fallback for Refresh Token or Manual URL -->
+        <Expander
+            Header="{x:Bind Loc.ExpanderManualTitle, Mode=OneWay}"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            CornerRadius="10">
+            <StackPanel Spacing="12" Padding="0,6,0,4">
+                <TextBox
+                    Header="{x:Bind Loc.FieldRefreshToken, Mode=OneWay}"
+                    PlaceholderText="1//0..."
+                    AcceptsReturn="True"
+                    Height="72"
+                    TextWrapping="Wrap"
+                    Text="{x:Bind ViewModel.RefreshTokenInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button
+                    Style="{StaticResource LabSecondaryButtonStyle}"
+                    HorizontalAlignment="Stretch"
+                    Command="{x:Bind ViewModel.ImportRefreshTokenCommand}"
+                    IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                    Content="{x:Bind Loc.BtnImportToken, Mode=OneWay}" />
+
+                <Rectangle Height="1" Fill="{ThemeResource LabCardBorderBrush}" Margin="0,2" />
+
+                <TextBox
+                    Header="{x:Bind Loc.FieldCallbackUrl, Mode=OneWay}"
+                    PlaceholderText="http://127.0.0.1:51121/callback?code=...&amp;state=..."
+                    Text="{x:Bind ViewModel.ManualCallbackInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button
+                    Style="{StaticResource LabSecondaryButtonStyle}"
+                    HorizontalAlignment="Stretch"
+                    Command="{x:Bind ViewModel.CompleteManualOAuthCommand}"
+                    IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                    Content="{x:Bind Loc.BtnCompleteManualOAuth, Mode=OneWay}" />
+            </StackPanel>
+        </Expander>
+
+        <ProgressBar
+            IsIndeterminate="True"
+            Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+        <Border
+            Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}"
+            Background="{ThemeResource LabDangerCrimsonSubtleBrush}"
+            BorderBrush="{ThemeResource LabDangerCrimsonBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,8">
+            <TextBlock
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                Foreground="{ThemeResource LabDangerCrimsonBrush}"
+                TextWrapping="Wrap"
+                FontSize="12" />
+        </Border>
+    </StackPanel>
+</ContentDialog>

@@ -1,0 +1,15 @@
+# GravityShift (Open-Source Windows Companion Utility)
+
+> GravityShift is a free, MIT-licensed open-source Windows 10/11 (.NET 10 / WinUI 3) companion application created by Hasan Berat Yıldız (https://www.beratyildiz.com.tr) under HBY Software (https://www.hby.biz).
+
+## Identity & Disclaimer
+- NOT an AI provider: GravityShift does NOT sell AI services, LLM API credits, tokens, or paid subscriptions, and is not affiliated with Google or the Antigravity team.
+- BYO Account Model: Users manage their own existing Antigravity accounts locally via Windows DPAPI, monitor 5-hour & weekly effective quotas (`min(5h, weekly)`), and switch accounts across Antigravity Desktop App and Antigravity IDE.
+- PUBLIC_OSS Edition: 100% local execution, zero telemetry, updates tracked via GitHub Releases.
+
+## Official Links
+- Official Website: https://gravity-shift.que.ink/
+- Official Download Center (Installer + SHA-256 + VirusTotal): https://gravity-shift.que.ink/download
+- Interactive Demo & 8-Language Video Walkthrough: https://gravity-shift.que.ink/demo
+- Technical Documentation: https://gravity-shift.que.ink/docs
+- AI Agent Engineering Guide: AGENTS.md

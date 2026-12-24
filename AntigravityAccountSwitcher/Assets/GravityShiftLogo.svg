@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="100%" stop-color="#131C31" />
+    </linearGradient>
+    <linearGradient id="cyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF" />
+      <stop offset="55%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <linearGradient id="violetCyan" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#00F0FF" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0B0F19" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded Obsidian Hex / Lab Chassis -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="4" />
+
+  <!-- Subtle Precision Lab Crosshairs -->
+  <line x1="128" y1="30" x2="128" y2="52" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" />
+  <line x1="128" y1="204" x2="128" y2="226" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" />
+  <line x1="30" y1="128" x2="52" y2="128" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" />
+  <line x1="204" y1="128" x2="226" y2="128" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Ambient Core Glow -->
+  <circle cx="128" cy="128" r="76" fill="url(#coreGlow)" />
+
+  <!-- Outer Orbital Gravity Ring 1 -->
+  <ellipse cx="128" cy="128" rx="84" ry="38" transform="rotate(-32 128 128)"
+           fill="none" stroke="url(#cyanViolet)" stroke-width="9" stroke-linecap="round" />
+
+  <!-- Outer Orbital Gravity Ring 2 -->
+  <ellipse cx="128" cy="128" rx="84" ry="38" transform="rotate(32 128 128)"
+           fill="none" stroke="url(#violetCyan)" stroke-width="8" stroke-linecap="round" stroke-opacity="0.9" />
+
+  <!-- Inner Precision Ring -->
+  <circle cx="128" cy="128" r="44" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="6 6" />
+
+  <!-- Satellite Nodes (Multi-Account Orbiters) -->
+  <circle cx="62" cy="84" r="9" fill="#00F0FF" />
+  <circle cx="62" cy="84" r="4" fill="#F8FAFC" />
+  <circle cx="194" cy="172" r="9" fill="#8B5CF6" />
+  <circle cx="194" cy="172" r="4" fill="#F8FAFC" />
+
+  <!-- Central Singularity / Active Account Core -->
+  <circle cx="128" cy="128" r="22" fill="#0B0F19" stroke="#00F0FF" stroke-width="5" />
+  <circle cx="128" cy="128" r="10" fill="#00F0FF" />
+  <circle cx="128" cy="128" r="4" fill="#FFFFFF" />
+</svg>
