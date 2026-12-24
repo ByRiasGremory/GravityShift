@@ -57,6 +57,14 @@ dotnet build AntigravityAccountSwitcher/AntigravityAccountSwitcher.csproj -c Deb
 ./scripts/publish-release.ps1
 ```
 
+
+> **GravityShift Cloud:** La sincronización en la nube está **activa exclusivamente en las versiones descargadas desde [gravity-shift.que.ink/download](https://gravity-shift.que.ink/download?lang=es)**. Esta edición PUBLIC_OSS de GitHub funciona 100 % en local.
+> **Requisitos de SDK (compilación):** Asegúrate de tener instalados **.NET 10 SDK (x64)**, **Windows 10/11 SDK (10.0.19041.0+)** y las herramientas **Windows App SDK (WinUI 3)** sin componentes faltantes.
+
+| Panel y Matriz de Cuotas | Cambio Dual (App + IDE) |
+| :---: | :---: |
+| ![Dashboard](../assets/screenshots/screen-dashboard-quota.png) | ![App + IDE](../assets/screenshots/screen-dual-app-ide-switch.png) |
+
 ---
 <div align="center">
 Desarrollado por **Hasan Berat Yıldız** ([www.beratyildiz.com.tr](https://www.beratyildiz.com.tr)) — **HBY Software** ([www.hby.biz](https://www.hby.biz)) · [Licencia MIT](../../LICENSE)

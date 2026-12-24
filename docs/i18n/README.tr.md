@@ -34,14 +34,28 @@
 
 > **Önemli Bilgilendirme & EULA:** GravityShift yapay zeka hizmeti, API kredisi, token veya ücretli abonelik **SATMAZ**; Google veya Antigravity ekibiyle resmi bir bağı yoktur. Olağan dışı kullanım, kötüye kullanım veya yasa dışı (illegal) faaliyetler nedeniyle hesabınızın Google tarafından kısıtlanması veya kapatılması tamamen kullanıcının kendi kullanımından kaynaklanır; **HBY Software ve Hasan Berat Yıldız kesinlikle sorumlu değildir** — bkz. [EULA.md](../../EULA.md) ve [Kullanım Koşulları](https://gravity-shift.que.ink/terms?lang=tr).
 
-## Resmi İndirme & Güvenlik Doğrulaması
+## Resmi İndirme, Sürüm Farkı & Güvenlik Doğrulaması
 
-En güncel Windows 10/11 (x64) kurulum paketini doğrudan resmi indirme merkezimizden indirin:
+En güncel Windows 10/11 (x64) kurulum paketini doğrudan resmi indirme merkezimizden indirin (**son kullanıcılar için hiçbir .NET veya Windows SDK kurulumu gerekmez**):
 
-👉 **[GravityShift Kurulum Paketini İndir (`gravity-shift.que.ink/download`)](https://gravity-shift.que.ink/download?lang=tr)**
+👉 **[GravityShift Resmi Kurulum Paketini İndir (`gravity-shift.que.ink/download`)](https://gravity-shift.que.ink/download?lang=tr)**
+
+> **GravityShift Cloud Sürüm Bildirimi:**
+> - **Resmi Web Sitesi Sürümü (`gravity-shift.que.ink/download`):** **GravityShift Cloud** (şifreli çoklu bilgisayar senkronizasyonu, OAuth 2.0 PKCE eşleştirme, web kontrol paneli ve uzaktan Remote Wipe) **yalnızca resmi web sitemizden indirilen sürümlerde aktiftir.**
+> - **GitHub Açık Kaynak Sürümü (`PUBLIC_OSS` — bu depo):** Windows DPAPI ile **%100 yerel (çevrimdışı)** çalışır, sıfır telemetri gönderir ve güncellemeleri GitHub Releases üzerinden takip eder.
 
 - Her sürüm **SHA-256 doğrulama özeti** ve **VirusTotal güvenlik raporu** ile yayınlanır.
 - **Chrome / Windows SmartScreen Notu:** Yeni sürümlerde henüz ticari EV kod imzalama sertifikası bulunmadığı için Chrome bazen *"Sık indirilmeyen dosya"* veya Windows SmartScreen *"Windows bilgisayarınızı korudu"* uyarısı gösterebilir. Dosya %100 temiz ve zararsızdır — Chrome'da **Sakla → Yine de sakla**, Windows'ta **Ek bilgi → Yine de çalıştır** adımlarını izleyip SHA-256 özetini doğrulayabilirsiniz.
+
+---
+
+## Uygulama İçi Ekran Görüntüleri
+
+| Komuta Merkezi & 7 Model Kota Matrisi | Çift Hedefli Geçiş (Antigravity App + IDE) |
+| :---: | :---: |
+| ![Komuta Merkezi](../assets/screenshots/screen-dashboard-quota.png) | ![App + IDE Geçişi](../assets/screenshots/screen-dual-app-ide-switch.png) |
+| **Akıllı Doğrulama & Ölü Hesap Tespiti** | **GravityShift Cloud Web Paneli *(Resmi Site Sürümü)*** |
+| ![Doğrulama Rehberi](../assets/screenshots/screen-validation-guide.png) | ![GravityShift Cloud Paneli](../assets/screenshots/screen-cloud-portal.png) |
 
 ---
 
@@ -76,7 +90,14 @@ Bu depoda çalışan yapay zeka kodlama ajanları için mimari rehber ve güvenl
 - **[AGENTS.md](../../AGENTS.md)** — Temiz mimari haritası, güvenlik kuralları (`IsDryRunMode = true`, SQLite WAL, WinUI 3 XBF/PRI, 8 dil kuralı) ve derleme komutları.
 - **[llms.txt](../../llms.txt)** — Makine tarafından okunabilir proje özeti ve resmi bağlantılar.
 
-## Kaynak Koddan Derleme
+## Kaynak Koddan Derleme (Geliştiriciler İçin)
+
+> **Önemli SDK Gereksinimi:** Projeyi kaynak koddan hatasız derleyebilmek için aşağıdaki SDK ve bileşenlerin **hiçbirinin eksik olmaması gerekir**:
+> - **İşletim Sistemi:** Windows 10 (1809+) veya Windows 11 (x64)
+> - **.NET 10 SDK (x64):** [dotnet.microsoft.com](https://dotnet.microsoft.com/) (`dotnet --version` ≥ `10.0`)
+> - **Windows 10/11 SDK (`10.0.19041.0` ve üzeri)** + **Windows App SDK (WinUI 3)** geliştirme araçları (Visual Studio *".NET masaüstü geliştirme"* ve *"Windows uygulaması geliştirme"* iş yükleri)
+>
+> *SDK kurmadan doğrudan kullanmak için tüm bağımlılıkları içinde barındıran hazır kurulum paketini [gravity-shift.que.ink/download](https://gravity-shift.que.ink/download?lang=tr) adresinden indirebilirsiniz.*
 
 ```powershell
 dotnet build AntigravityAccountSwitcher/AntigravityAccountSwitcher.csproj -c Debug -p:Platform=x64

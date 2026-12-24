@@ -57,6 +57,14 @@ dotnet build AntigravityAccountSwitcher/AntigravityAccountSwitcher.csproj -c Deb
 ./scripts/publish-release.ps1
 ```
 
+
+> **GravityShift Cloud:** Облачная синхронизация активна **только в официальных сборках с [gravity-shift.que.ink/download](https://gravity-shift.que.ink/download?lang=ru)**. Эта версия с открытым исходным кодом (PUBLIC_OSS) работает на 100 % локально.
+> **Требования к SDK (сборка из исходников):** Убедитесь, что установлены **.NET 10 SDK (x64)**, **Windows 10/11 SDK (10.0.19041.0+)** и компоненты **Windows App SDK (WinUI 3)** — без них сборка завершится ошибкой.
+
+| Панель управления и квоты | Переключение App + IDE |
+| :---: | :---: |
+| ![Dashboard](../assets/screenshots/screen-dashboard-quota.png) | ![App + IDE](../assets/screenshots/screen-dual-app-ide-switch.png) |
+
 ---
 <div align="center">
 Разработчик: **Hasan Berat Yıldız** ([www.beratyildiz.com.tr](https://www.beratyildiz.com.tr)) — **HBY Software** ([www.hby.biz](https://www.hby.biz)) · [Лицензия MIT](../../LICENSE)

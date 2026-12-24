@@ -57,6 +57,14 @@ dotnet build AntigravityAccountSwitcher/AntigravityAccountSwitcher.csproj -c Deb
 ./scripts/publish-release.ps1
 ```
 
+
+> **GravityShift Cloud 说明：** 云端多端同步功能**仅在官方网站 [gravity-shift.que.ink/download](https://gravity-shift.que.ink/download?lang=zh) 下载的正式安装包中激活**。GitHub 开源版（PUBLIC_OSS）为 100% 纯本地离线运行。
+> **源码编译 SDK 要求：** 请确保完整安装 **.NET 10 SDK (x64)**、**Windows 10/11 SDK (10.0.19041.0+)** 及 **Windows App SDK (WinUI 3)** 工具链，缺少任一 SDK 将导致编译失败。
+
+| 控制面板与配额矩阵 | App + IDE 双端切换 |
+| :---: | :---: |
+| ![Dashboard](../assets/screenshots/screen-dashboard-quota.png) | ![App + IDE](../assets/screenshots/screen-dual-app-ide-switch.png) |
+
 ---
 <div align="center">
 开发者：**Hasan Berat Yıldız** ([www.beratyildiz.com.tr](https://www.beratyildiz.com.tr)) — **HBY Software** ([www.hby.biz](https://www.hby.biz)) · [MIT 协议](../../LICENSE)

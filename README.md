@@ -34,14 +34,28 @@
 
 > **Important Disclaimer & EULA:** GravityShift **does NOT sell** AI services, LLM API credits, tokens, or paid subscriptions, and is **not affiliated with or endorsed by Google or the Antigravity team**. It is an independent, free, MIT open-source Windows 10/11 desktop companion where you manage your own existing Antigravity accounts locally. **HBY Software & Hasan Berat Yıldız bear zero liability** if Google or any third-party provider restricts or terminates an account due to unusual usage, abuse, illegal activity, or violation of third-party terms — see [EULA.md](EULA.md) and [Terms of Service](https://gravity-shift.que.ink/terms).
 
-## Official Download & Verification
+## Official Download, Editions & Verification
 
-Download the latest signed-checksum Windows 10/11 (x64) installer directly from our official Download Center:
+Download the latest Windows 10/11 (x64) self-contained installer directly from our official Download Center (**no .NET or Windows SDK installation required for end users**):
 
-👉 **[Download GravityShift Installer (`gravity-shift.que.ink/download`)](https://gravity-shift.que.ink/download)**
+👉 **[Download GravityShift Official Installer (`gravity-shift.que.ink/download`)](https://gravity-shift.que.ink/download)**
+
+> **Edition Difference — GravityShift Cloud:**
+> - **Official Website Edition (`gravity-shift.que.ink/download`):** Includes **GravityShift Cloud** (encrypted multi-PC vault sync, OAuth 2.0 PKCE pairing, web portal, remote wipe, and cloud auto-updates). **GravityShift Cloud is exclusively active in builds downloaded from our official website.**
+> - **GitHub Open-Source Edition (`PUBLIC_OSS` — this repository):** Runs **100% locally** on Windows DPAPI with **zero telemetry** and tracks updates via GitHub Releases.
 
 - Includes **SHA-256 checksum** and **VirusTotal scan report** for every release.
 - **Chrome / Windows SmartScreen Note:** Because GravityShift is an independent release without a commercial EV code-signing certificate yet, Chrome may occasionally show *"Uncommon download"* or Windows SmartScreen may show *"Windows protected your PC"*. The installer is 100% clean — click **Keep → Keep anyway** (Chrome) or **More info → Run anyway** (SmartScreen), and verify the SHA-256 hash on the download page.
+
+---
+
+## In-App Screenshots
+
+| Control Deck & 7-Model Quota Matrix | Dual Switch (Antigravity Desktop App + IDE) |
+| :---: | :---: |
+| ![Dashboard & Quota Matrix](docs/assets/screenshots/screen-dashboard-quota.png) | ![Dual App & IDE Account Switch](docs/assets/screenshots/screen-dual-app-ide-switch.png) |
+| **Smart Validation & Dead-Account Detection** | **GravityShift Cloud Web Portal *(Official Website Edition)*** |
+| ![Validation & Recovery](docs/assets/screenshots/screen-validation-guide.png) | ![GravityShift Cloud Portal](docs/assets/screenshots/screen-cloud-portal.png) |
 
 ---
 
@@ -82,11 +96,14 @@ If you are an AI coding assistant (Antigravity, Claude, GitHub Copilot, Cursor, 
 
 ---
 
-## Building from Source
+## Building from Source (Developers)
 
-### Prerequisites
-- Windows 10 (1809+) or Windows 11 (x64)
-- [.NET 10 SDK](https://dotnet.microsoft.com/)
+> **Important SDK Requirement:** To compile GravityShift from source without XAML / `.xbf` / `.pri` build errors, **none of the required SDKs below may be missing**:
+> - **OS:** Windows 10 (1809+) or Windows 11 (x64)
+> - **.NET 10 SDK (x64):** [dotnet.microsoft.com](https://dotnet.microsoft.com/) (`dotnet --version` ≥ `10.0`)
+> - **Windows 10/11 SDK (`10.0.19041.0` or newer)** & **Windows App SDK (WinUI 3)** build tools (Visual Studio *".NET desktop development"* + *"Windows application development"* workloads)
+>
+> *If you only want to use the app without installing SDKs, download the ready-to-run self-contained installer from [gravity-shift.que.ink/download](https://gravity-shift.que.ink/download).*
 
 ```powershell
 # Debug build
