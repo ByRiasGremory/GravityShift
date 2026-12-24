@@ -1144,7 +1144,7 @@ public sealed partial class DashboardViewModel : ObservableObject
                     : (acc.Quotas.PrimaryGeminiGroup?.Weekly?.RemainingPercent
                        ?? (acc.Quotas.SyncedAtUtc.HasValue ? acc.Quotas.GeminiWeeklyPct : null));
 
-                values.Add(poolWeeklyPct.HasValue ? Math.Min(fiveHourFamilyPct, poolWeeklyPct.Value) : fiveHourFamilyPct);
+                values.Add(AccountQuotaSnapshot.ComputeEffectiveFiveHourPct(fiveHourFamilyPct, poolWeeklyPct, blocked));
             }
 
             if (values.Count == 0)

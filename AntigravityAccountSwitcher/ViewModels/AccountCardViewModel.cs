@@ -332,9 +332,7 @@ public sealed partial class AccountCardViewModel : ObservableObject
 
         var fiveHourFamilyPct = matches.Min(m => m.RemainingPercent);
         var poolWeeklyPct = GetPoolWeeklyPct(family);
-        var effective = poolWeeklyPct.HasValue
-            ? Math.Min(fiveHourFamilyPct, poolWeeklyPct.Value)
-            : fiveHourFamilyPct;
+        var effective = AccountQuotaSnapshot.ComputeEffectiveFiveHourPct(fiveHourFamilyPct, poolWeeklyPct, isBlocked);
 
         return Math.Round(effective, 1);
     }
@@ -443,7 +441,7 @@ public sealed partial class AccountCardViewModel : ObservableObject
                 var fiveH = grp.FiveHour?.RemainingPercent ?? 100.0;
                 var weekly = grp.Weekly?.RemainingPercent ?? 100.0;
                 var isWeeklyBlocked = grp.Weekly is not null && grp.Weekly.RemainingPercent <= 0.5;
-                var isWeeklyCapped = !isWeeklyBlocked && grp.Weekly is not null && weekly < fiveH;
+                var isWeeklyCapped = !isWeeklyBlocked && grp.Weekly is not null && AccountQuotaSnapshot.ShouldCapFiveHourByWeekly(fiveH, weekly);
                 var displayedFiveH = isWeeklyBlocked ? 0.0 : (isWeeklyCapped ? weekly : fiveH);
                 var fiveHText = isWeeklyBlocked
                     ? $"%{fiveH:F0} • {loc.Get("WeeklyBlockedPoolTag")}"
@@ -597,11 +595,7 @@ public sealed partial class AccountCardViewModel : ObservableObject
                     ? Model.Quotas.IsClaudeWeeklyDepleted
                     : Model.Quotas.IsGeminiWeeklyDepleted;
                 var poolWeeklyPct = GetPoolWeeklyPct(family);
-                var effectivePct = isDepleted
-                    ? 0.0
-                    : poolWeeklyPct.HasValue
-                        ? Math.Min(minPct, poolWeeklyPct.Value)
-                        : minPct;
+                var effectivePct = AccountQuotaSnapshot.ComputeEffectiveFiveHourPct(minPct, poolWeeklyPct, isDepleted);
 
                 var reset = g.Select(m => m.ResetTimeIso).FirstOrDefault(r => !string.IsNullOrWhiteSpace(r));
                 var accent = GetFamilyAccentColor(family);

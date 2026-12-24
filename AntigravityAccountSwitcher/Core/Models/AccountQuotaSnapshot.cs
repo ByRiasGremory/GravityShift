@@ -90,29 +90,48 @@ public sealed class AccountQuotaSnapshot
     public bool HasClaudeWeeklyInfo =>
         HasClaudeAccess && (PrimaryClaudeGroup?.Weekly is not null || SyncedAtUtc.HasValue);
 
+    /// <summary>
+    /// Weekly quota threshold (%) at or below which the weekly cap restricts the displayed 5-hour quota.
+    /// When weekly quota is above 5% (e.g., 30% weekly with 100% 5h), the true 5-hour quota is displayed.
+    /// </summary>
+    public const double WeeklyCapThresholdPct = 5.0;
+
+    public static bool ShouldCapFiveHourByWeekly(double fiveHourPct, double? weeklyPct) =>
+        weeklyPct.HasValue && weeklyPct.Value <= WeeklyCapThresholdPct && weeklyPct.Value < fiveHourPct;
+
+    public static double ComputeEffectiveFiveHourPct(double fiveHourPct, double? weeklyPct, bool isWeeklyDepleted = false)
+    {
+        if (isWeeklyDepleted || (weeklyPct.HasValue && weeklyPct.Value <= 0.5))
+            return 0.0;
+
+        return ShouldCapFiveHourByWeekly(fiveHourPct, weeklyPct)
+            ? weeklyPct!.Value
+            : fiveHourPct;
+    }
+
     [JsonIgnore]
     public bool IsGeminiWeeklyCapped =>
-        !IsGeminiWeeklyDepleted && HasGeminiWeeklyInfo && PrimaryGeminiWeeklyPct < PrimaryGemini5hPct;
+        !IsGeminiWeeklyDepleted && HasGeminiWeeklyInfo && ShouldCapFiveHourByWeekly(PrimaryGemini5hPct, PrimaryGeminiWeeklyPct);
 
     [JsonIgnore]
     public bool IsClaudeWeeklyCapped =>
-        HasClaudeAccess && !IsClaudeWeeklyDepleted && HasClaudeWeeklyInfo && PrimaryClaudeWeeklyPct < PrimaryClaude5hPct;
+        HasClaudeAccess && !IsClaudeWeeklyDepleted && HasClaudeWeeklyInfo && ShouldCapFiveHourByWeekly(PrimaryClaude5hPct, PrimaryClaudeWeeklyPct);
 
     [JsonIgnore]
     public double EffectiveGeminiPct =>
-        IsGeminiWeeklyDepleted
-            ? 0.0
-            : HasGeminiWeeklyInfo
-                ? Math.Min(PrimaryGemini5hPct, PrimaryGeminiWeeklyPct)
-                : PrimaryGemini5hPct;
+        ComputeEffectiveFiveHourPct(
+            PrimaryGemini5hPct,
+            HasGeminiWeeklyInfo ? PrimaryGeminiWeeklyPct : null,
+            IsGeminiWeeklyDepleted);
 
     [JsonIgnore]
     public double EffectiveClaudePct =>
-        !HasClaudeAccess || IsClaudeWeeklyDepleted
+        !HasClaudeAccess
             ? 0.0
-            : HasClaudeWeeklyInfo
-                ? Math.Min(PrimaryClaude5hPct, PrimaryClaudeWeeklyPct)
-                : PrimaryClaude5hPct;
+            : ComputeEffectiveFiveHourPct(
+                PrimaryClaude5hPct,
+                HasClaudeWeeklyInfo ? PrimaryClaudeWeeklyPct : null,
+                IsClaudeWeeklyDepleted);
 
     [JsonIgnore]
     public double EffectiveWeeklyPct
@@ -158,9 +177,7 @@ public sealed class AccountQuotaSnapshot
                         return 0.0;
 
                     var fiveH = g.FiveHour?.RemainingPercent ?? g.Weekly?.RemainingPercent ?? 0.0;
-                    return g.Weekly is not null
-                        ? Math.Min(fiveH, g.Weekly.RemainingPercent)
-                        : fiveH;
+                    return ComputeEffectiveFiveHourPct(fiveH, g.Weekly?.RemainingPercent);
                 }).ToList();
 
                 return Math.Round(usableValues.Average(), 1);
