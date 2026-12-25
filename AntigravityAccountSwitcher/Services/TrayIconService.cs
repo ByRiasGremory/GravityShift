@@ -18,6 +18,9 @@ public sealed class TrayIconService : ITrayIconService
     private const int WmLButtonDblClk = 0x0203;
     private const int WmRButtonUp = 0x0205;
     private const int WmContextMenu = 0x007B;
+    private const int WmPowerBroadcast = 0x0218;
+    private const int PbtApmResumeSuspend = 0x0007;
+    private const int PbtApmResumeAutomatic = 0x0012;
 
     private const uint NimAdd = 0x00000000;
     private const uint NimModify = 0x00000001;
@@ -49,6 +52,9 @@ public sealed class TrayIconService : ITrayIconService
     private const uint CmdOpenWindow = 2002;
     private const uint CmdExit = 2003;
 
+    private const uint DeviceNotifyWindowHandle = 0x00000000;
+    private static readonly UIntPtr SubclassId = new(0x47535452); // 'GSTR'
+
     private readonly ILocalizationService _loc;
     private readonly List<AccountProfile> _accounts = [];
     private bool _isDryRunMode = true;
@@ -56,8 +62,11 @@ public sealed class TrayIconService : ITrayIconService
     private IntPtr _hwnd;
     private IntPtr _hIconDefault;
     private IntPtr _hIconActive;
-    private IntPtr _oldWndProc;
-    private WndProcDelegate? _wndProcDelegate;
+    private bool _ownsDefaultIcon;
+    private bool _ownsActiveIcon;
+    private bool _subclassInstalled;
+    private IntPtr _powerNotifyHandle;
+    private SubclassProcDelegate? _subclassProcDelegate;
     private bool _iconAdded;
     private bool _disposed;
 
@@ -65,6 +74,7 @@ public sealed class TrayIconService : ITrayIconService
     public event Action? RefreshQuotasRequested;
     public event Action? ExitRequested;
     public event Action<Guid>? SwitchAccountRequested;
+    public event Action? PowerResumed;
 
     public TrayIconService(ILocalizationService localizationService)
     {
@@ -73,18 +83,46 @@ public sealed class TrayIconService : ITrayIconService
 
     public void Initialize(Window window)
     {
+        if (_hwnd != IntPtr.Zero)
+            return;
+
         _hwnd = WindowNative.GetWindowHandle(window);
         if (_hwnd == IntPtr.Zero)
             return;
 
-        _hIconDefault = LoadTrayIcon("GravityShift.ico");
-        _hIconActive = LoadTrayIcon("TrayActive.ico");
-        if (_hIconActive == IntPtr.Zero)
-            _hIconActive = _hIconDefault;
+        var loadedDefault = LoadTrayIconFromFile("GravityShift.ico");
+        if (loadedDefault != IntPtr.Zero)
+        {
+            _hIconDefault = loadedDefault;
+            _ownsDefaultIcon = true;
+        }
+        else
+        {
+            _hIconDefault = LoadIcon(IntPtr.Zero, new IntPtr(32512)); // IDI_APPLICATION shared fallback
+            _ownsDefaultIcon = false;
+        }
 
-        _wndProcDelegate = SubclassWndProc;
-        var newProcPtr = Marshal.GetFunctionPointerForDelegate(_wndProcDelegate);
-        _oldWndProc = SetWindowLongPtr(_hwnd, -4 /* GWLP_WNDPROC */, newProcPtr);
+        var loadedActive = LoadTrayIconFromFile("TrayActive.ico");
+        if (loadedActive != IntPtr.Zero)
+        {
+            _hIconActive = loadedActive;
+            _ownsActiveIcon = true;
+        }
+        else
+        {
+            _hIconActive = _hIconDefault;
+            _ownsActiveIcon = false;
+        }
+
+        _subclassProcDelegate = SubclassWndProc;
+        _subclassInstalled = SetWindowSubclass(_hwnd, _subclassProcDelegate, SubclassId, UIntPtr.Zero);
+
+        // Register for Modern Standby (S0) + S3 suspend/resume notifications so WM_POWERBROADCAST fires on all laptops
+        try
+        {
+            _powerNotifyHandle = RegisterSuspendResumeNotification(_hwnd, DeviceNotifyWindowHandle);
+        }
+        catch { /* non-fatal on unsupported builds */ }
 
         var data = CreateNotifyIconData();
         data.uFlags = NifMessage | NifIcon | NifTip | NifShowTip;
@@ -135,25 +173,38 @@ public sealed class TrayIconService : ITrayIconService
         Shell_NotifyIcon(NimModify, ref data);
     }
 
-    private IntPtr SubclassWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
+    private IntPtr SubclassWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, UIntPtr uIdSubclass, UIntPtr dwRefData)
     {
-        if (msg == WmTrayCallback)
+        try
         {
-            var mouseEvent = (int)(lParam.ToInt64() & 0xFFFF);
-            if (mouseEvent is WmLButtonUp or WmLButtonDblClk)
+            if (msg == WmPowerBroadcast)
             {
-                OpenRequested?.Invoke();
-                return IntPtr.Zero;
+                var powerEvent = (int)(wParam.ToInt64() & 0xFFFF);
+                if (powerEvent is PbtApmResumeAutomatic or PbtApmResumeSuspend)
+                {
+                    PowerResumed?.Invoke();
+                }
             }
 
-            if (mouseEvent is WmRButtonUp or WmContextMenu)
+            if (msg == WmTrayCallback)
             {
-                ShowContextMenu();
-                return IntPtr.Zero;
+                var mouseEvent = (int)(lParam.ToInt64() & 0xFFFF);
+                if (mouseEvent is WmLButtonUp or WmLButtonDblClk)
+                {
+                    OpenRequested?.Invoke();
+                    return IntPtr.Zero;
+                }
+
+                if (mouseEvent is WmRButtonUp or WmContextMenu)
+                {
+                    ShowContextMenu();
+                    return IntPtr.Zero;
+                }
             }
         }
+        catch { /* never allow managed exceptions to cross native WndProc boundary */ }
 
-        return CallWindowProc(_oldWndProc, hWnd, msg, wParam, lParam);
+        return DefSubclassProc(hWnd, msg, wParam, lParam);
     }
 
     private void ShowContextMenu()
@@ -162,21 +213,24 @@ public sealed class TrayIconService : ITrayIconService
         if (menu == IntPtr.Zero)
             return;
 
+        // Snapshot accounts before TrackPopupMenuEx's modal loop so background sync cannot shift indices
+        var menuAccounts = _accounts.Take(25).ToList();
+
         try
         {
             var modeTag = _isDryRunMode ? "DRY-RUN" : "LIVE";
             AppendMenu(menu, MfString | MfDisabled | MfGrayed, 0, $"GravityShift — HBY Software [{modeTag}]");
             AppendMenu(menu, MfSeparator, 0, string.Empty);
 
-            for (var i = 0; i < _accounts.Count && i < 25; i++)
+            for (var i = 0; i < menuAccounts.Count; i++)
             {
-                var acc = _accounts[i];
+                var acc = menuAccounts[i];
                 var flags = MfString | (acc.Status == AccountStatus.Active ? MfChecked : 0);
                 var text = $"{acc.Label} ({acc.Email}) — {acc.Quotas.OverallHealthPct:F0}%";
                 AppendMenu(menu, flags, CmdAccountBase + (uint)i, text);
             }
 
-            if (_accounts.Count > 0)
+            if (menuAccounts.Count > 0)
                 AppendMenu(menu, MfSeparator, 0, string.Empty);
 
             AppendMenu(menu, MfString, CmdRefreshQuotas, _loc.Get("TrayRefreshQuotas"));
@@ -202,10 +256,10 @@ public sealed class TrayIconService : ITrayIconService
             {
                 ExitRequested?.Invoke();
             }
-            else if (cmd >= CmdAccountBase && cmd < CmdAccountBase + _accounts.Count)
+            else if (cmd >= CmdAccountBase && cmd < CmdAccountBase + menuAccounts.Count)
             {
                 var idx = (int)(cmd - CmdAccountBase);
-                SwitchAccountRequested?.Invoke(_accounts[idx].Id);
+                SwitchAccountRequested?.Invoke(menuAccounts[idx].Id);
             }
         }
         finally
@@ -224,7 +278,7 @@ public sealed class TrayIconService : ITrayIconService
         szInfoTitle = string.Empty
     };
 
-    private static IntPtr LoadTrayIcon(string fileName)
+    private static IntPtr LoadTrayIconFromFile(string fileName)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Assets", fileName);
         if (File.Exists(path))
@@ -234,7 +288,7 @@ public sealed class TrayIconService : ITrayIconService
                 return icon;
         }
 
-        return LoadIcon(IntPtr.Zero, new IntPtr(32512)); // IDI_APPLICATION fallback
+        return IntPtr.Zero;
     }
 
     public void Dispose()
@@ -244,6 +298,12 @@ public sealed class TrayIconService : ITrayIconService
 
         _disposed = true;
 
+        if (_powerNotifyHandle != IntPtr.Zero)
+        {
+            try { UnregisterSuspendResumeNotification(_powerNotifyHandle); } catch { /* ignore */ }
+            _powerNotifyHandle = IntPtr.Zero;
+        }
+
         if (_iconAdded && _hwnd != IntPtr.Zero)
         {
             var data = CreateNotifyIconData();
@@ -251,24 +311,26 @@ public sealed class TrayIconService : ITrayIconService
             _iconAdded = false;
         }
 
-        if (_oldWndProc != IntPtr.Zero && _hwnd != IntPtr.Zero)
+        if (_subclassInstalled && _subclassProcDelegate is not null && _hwnd != IntPtr.Zero)
         {
-            SetWindowLongPtr(_hwnd, -4, _oldWndProc);
-            _oldWndProc = IntPtr.Zero;
+            RemoveWindowSubclass(_hwnd, _subclassProcDelegate, SubclassId);
+            _subclassInstalled = false;
         }
 
-        if (_hIconActive != IntPtr.Zero && _hIconActive != _hIconDefault)
+        if (_ownsActiveIcon && _hIconActive != IntPtr.Zero)
             DestroyIcon(_hIconActive);
-        if (_hIconDefault != IntPtr.Zero)
+        if (_ownsDefaultIcon && _hIconDefault != IntPtr.Zero)
             DestroyIcon(_hIconDefault);
 
         _hIconActive = IntPtr.Zero;
         _hIconDefault = IntPtr.Zero;
+        _ownsActiveIcon = false;
+        _ownsDefaultIcon = false;
     }
 
     #region Win32 P/Invoke
 
-    private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+    private delegate IntPtr SubclassProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, UIntPtr uIdSubclass, UIntPtr dwRefData);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
@@ -333,11 +395,20 @@ public sealed class TrayIconService : ITrayIconService
     [DllImport("user32.dll")]
     private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+    [DllImport("comctl32.dll", SetLastError = true)]
+    private static extern bool SetWindowSubclass(IntPtr hWnd, SubclassProcDelegate pfnSubclass, UIntPtr uIdSubclass, UIntPtr dwRefData);
 
-    [DllImport("user32.dll", EntryPoint = "CallWindowProcW")]
-    private static extern IntPtr CallWindowProc(IntPtr lpPrevWndFunc, IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("comctl32.dll", SetLastError = true)]
+    private static extern bool RemoveWindowSubclass(IntPtr hWnd, SubclassProcDelegate pfnSubclass, UIntPtr uIdSubclass);
+
+    [DllImport("comctl32.dll")]
+    private static extern IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr RegisterSuspendResumeNotification(IntPtr hRecipient, uint Flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterSuspendResumeNotification(IntPtr Handle);
 
     #endregion
 }

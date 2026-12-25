@@ -366,6 +366,19 @@ public sealed class OAuthService : IOAuthService
             throw new InvalidOperationException($"Account \"{account.Label}\" has no refresh token.");
         }
 
+        // Native-only imported profiles carry a Desktop App client (884354919052) refresh token that cannot be
+        // exchanged with GravityShift's client ID (1071006060591) — never falsely mark them AuthError.
+        if (!string.IsNullOrWhiteSpace(account.NativeDesktopRefreshToken) &&
+            string.Equals(account.RefreshToken, account.NativeDesktopRefreshToken, StringComparison.Ordinal))
+        {
+            if (!string.IsNullOrWhiteSpace(account.AccessToken) &&
+                account.TokenExpiresAtUtc > DateTimeOffset.UtcNow.AddMinutes(1))
+            {
+                return account.AccessToken;
+            }
+            throw new InvalidOperationException("Yerel masaüstü oturumu yalnızca Antigravity tarafından yenilenebilir — tam kontrol için 'Yeniden Giriş (Re-Auth)' yapın.");
+        }
+
         var gate = _refreshLocks.GetOrAdd(account.Id, _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(ct);
         try

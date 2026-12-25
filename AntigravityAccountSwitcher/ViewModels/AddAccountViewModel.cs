@@ -291,9 +291,10 @@ public sealed partial class AddAccountViewModel : ObservableObject
             profile.LastInjectedAtUtc = _reauthTarget.LastInjectedAtUtc;
             profile.CredentialScopeId = _reauthTarget.CredentialScopeId;
             profile.CapturedCredentialBlobBase64 = _reauthTarget.CapturedCredentialBlobBase64;
-            profile.NativeDesktopRefreshToken = _reauthTarget.NativeDesktopRefreshToken;
-            profile.NativeDesktopAccessToken = _reauthTarget.NativeDesktopAccessToken;
-            profile.NativeDesktopTokenExpiresAtUtc = _reauthTarget.NativeDesktopTokenExpiresAtUtc;
+            // Clear any stale/revoked native desktop token on explicit Re-Auth so a fresh session is cleanly established
+            profile.NativeDesktopRefreshToken = null;
+            profile.NativeDesktopAccessToken = null;
+            profile.NativeDesktopTokenExpiresAtUtc = null;
             if (!profile.RequiresValidation)
                 profile.LastError = null;
 

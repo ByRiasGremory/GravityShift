@@ -47,7 +47,7 @@ public interface IInjectionService
     DesktopSessionStatus DetectLiveDesktopSession(AppSettings settings);
     Task<AccountProfile?> CaptureActiveDesktopAccountAsync(string appDataPath, CancellationToken ct = default);
     Task<bool> CaptureNativeDesktopCredentialIfMatchingAsync(IReadOnlyList<AccountProfile> allAccounts, CancellationToken ct = default);
-    bool SyncRefreshedTokenToLiveDesktopIfManaged(AccountProfile account, AppSettings settings);
+    bool SyncRefreshedTokenToLiveDesktopIfManaged(AccountProfile account, AppSettings settings, bool allowRestoreIfMissing = false);
     Task<InjectionResult> ActivateAccountAsync(
         AccountProfile targetAccount,
         IReadOnlyList<AccountProfile> allAccounts,
@@ -95,6 +95,7 @@ public interface ITrayIconService : IDisposable
     event Action? RefreshQuotasRequested;
     event Action? ExitRequested;
     event Action<Guid>? SwitchAccountRequested;
+    event Action? PowerResumed;
 }
 
 public interface IEncryptedBackupService

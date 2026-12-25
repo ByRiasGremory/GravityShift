@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AntigravityAccountSwitcher.Core.Constants;
@@ -19,6 +20,11 @@ namespace AntigravityAccountSwitcher.Services;
 public sealed class AntigravityInjectionService : IInjectionService
 {
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+    private static readonly JsonSerializerOptions CredentialJsonOptions = new()
+    {
+        WriteIndented = false,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     private readonly IActivityLogService _logger;
     private readonly AntigravityIdeStateDbService _ideStateDbService;
@@ -207,6 +213,7 @@ public sealed class AntigravityInjectionService : IInjectionService
 
             var clientId = await OAuthService.InspectAccessTokenClientIdAsync(accessToken, ct);
             var isNative = !string.IsNullOrWhiteSpace(refreshToken) &&
+                           !string.IsNullOrWhiteSpace(clientId) &&
                            !string.Equals(clientId, AntigravityConstants.ClientId, StringComparison.OrdinalIgnoreCase);
 
             var cleanEmail = email ?? $"desktop-{Guid.NewGuid().ToString("N")[..6]}@antigravity.local";
@@ -288,7 +295,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             }
 
             var clientId = await OAuthService.InspectAccessTokenClientIdAsync(accessToken, ct);
-            if (!string.IsNullOrWhiteSpace(clientId) &&
+            if (string.IsNullOrWhiteSpace(clientId) ||
                 string.Equals(clientId, AntigravityConstants.ClientId, StringComparison.OrdinalIgnoreCase))
             {
                 return false;
@@ -313,13 +320,16 @@ public sealed class AntigravityInjectionService : IInjectionService
     }
 
     /// <summary>
-    /// Live Desktop Token Keep-Alive Bridge:
-    /// When Live Mode is enabled and the active Windows Credential Manager session is using our
-    /// GravityShift-managed OAuth refresh token (not a native 884354919052 token), pushes the freshly
-    /// refreshed access_token back into gemini:antigravity-unified so Antigravity never logs out.
+    /// Live Desktop Token Keep-Alive &amp; Recovery Bridge:
+    /// When Live Mode is enabled:
+    /// 1) If gemini:antigravity-unified exists for this account and is managed by GravityShift (or already expired),
+    ///    pushes the freshly refreshed access_token (paired with NativeDesktopRefreshToken if available) back into
+    ///    Windows Credential Manager so Antigravity never drops to Sign-In.
+    /// 2) If allowRestoreIfMissing is true and gemini:antigravity-unified was wiped by Antigravity after a long
+    ///    PC shutdown/sleep, restores it for the active account if app_storage.json matches or is empty.
     /// Strict no-op in Dry-Run mode.
     /// </summary>
-    public bool SyncRefreshedTokenToLiveDesktopIfManaged(AccountProfile account, AppSettings settings)
+    public bool SyncRefreshedTokenToLiveDesktopIfManaged(AccountProfile account, AppSettings settings, bool allowRestoreIfMissing = false)
     {
         if (settings.IsDryRunMode)
             return false;
@@ -327,9 +337,44 @@ public sealed class AntigravityInjectionService : IInjectionService
         if (string.IsNullOrWhiteSpace(account.AccessToken) || string.IsNullOrWhiteSpace(account.RefreshToken))
             return false;
 
+        if (account.TokenExpiresAtUtc <= DateTimeOffset.UtcNow.AddMinutes(1))
+            return false;
+
         var credBytes = ReadWindowsCredential(AntigravityConstants.CredentialTargetName);
         if (credBytes is null || credBytes.Length == 0)
-            return false;
+        {
+            if (!allowRestoreIfMissing)
+                return false;
+
+            // Only restore if app_storage.json has no conflicting different user signed in
+            var lastUser = TryReadAppStorageLastLoginEmail(settings.AntigravityAppDataPath);
+            if (!string.IsNullOrWhiteSpace(lastUser) &&
+                !string.Equals(lastUser, account.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            try
+            {
+                // If Antigravity wiped CredMan, any previously saved NativeDesktopRefreshToken may be dead/revoked.
+                // Clear it so we restore with a clean GravityShift-managed token instead of looping on a dead token.
+                account.NativeDesktopRefreshToken = null;
+                account.NativeDesktopAccessToken = null;
+                account.NativeDesktopTokenExpiresAtUtc = null;
+
+                var restoredBlob = BuildBestUnifiedCredentialBytes(account, existingWriterId: null, out _);
+                WriteWindowsCredential(
+                    AntigravityConstants.CredentialTargetName,
+                    AntigravityConstants.CredentialUserName,
+                    restoredBlob);
+                _logger.Log("TOKEN", "Eksik/silinmiş canlı Antigravity oturumu otomatik geri yüklendi.", account.Email);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         try
         {
@@ -359,17 +404,26 @@ public sealed class AntigravityInjectionService : IInjectionService
                 }
             }
 
-            // Only update credentials managed by GravityShift's OAuth client (matching refresh_token)
-            if (!string.Equals(liveRefresh, account.RefreshToken, StringComparison.Ordinal))
+            var isManagedLive = string.Equals(liveRefresh, account.RefreshToken, StringComparison.Ordinal) ||
+                                (!string.IsNullOrWhiteSpace(account.NativeDesktopRefreshToken) &&
+                                 string.Equals(liveRefresh, account.NativeDesktopRefreshToken, StringComparison.Ordinal) &&
+                                 (string.Equals(liveAccess, account.AccessToken, StringComparison.Ordinal) ||
+                                  liveExpiry <= DateTimeOffset.UtcNow.AddMinutes(15)));
+            var isLiveExpiredOrStale = liveExpiry <= DateTimeOffset.UtcNow.AddMinutes(5);
+
+            // Update if managed by GravityShift, OR if the live token is already expired/stale (<5m left)
+            if (!isManagedLive && !isLiveExpiredOrStale)
                 return false;
 
-            var needsWrite = !string.Equals(liveAccess, account.AccessToken, StringComparison.Ordinal) ||
+            var needsWrite = isLiveExpiredOrStale ||
+                             liveExpiry <= DateTimeOffset.UtcNow.AddMinutes(25) ||
+                             !string.Equals(liveAccess, account.AccessToken, StringComparison.Ordinal) ||
                              account.TokenExpiresAtUtc > liveExpiry.AddMinutes(1);
             if (!needsWrite)
                 return false;
 
             // Fresh writer_id signals Antigravity to reload the refreshed access_token seamlessly
-            var updatedBlob = BuildUnifiedCredentialBytes(account, existingWriterId: null);
+            var updatedBlob = BuildBestUnifiedCredentialBytes(account, existingWriterId: null, out _);
             WriteWindowsCredential(
                 AntigravityConstants.CredentialTargetName,
                 AntigravityConstants.CredentialUserName,
@@ -382,6 +436,29 @@ public sealed class AntigravityInjectionService : IInjectionService
         {
             return false;
         }
+    }
+
+    private static string? TryReadAppStorageLastLoginEmail(string? appDataPath)
+    {
+        if (string.IsNullOrWhiteSpace(appDataPath))
+            return null;
+
+        try
+        {
+            var storagePath = Path.Combine(appDataPath, "app_storage.json");
+            if (!File.Exists(storagePath))
+                return null;
+
+            using var doc = JsonDocument.Parse(File.ReadAllText(storagePath));
+            if (doc.RootElement.TryGetProperty("agy.onboarding.lastLoginUsername", out var userEl) &&
+                userEl.ValueKind == JsonValueKind.String)
+            {
+                return userEl.GetString()?.Trim();
+            }
+        }
+        catch { /* read-only */ }
+
+        return null;
     }
 
     public IReadOnlyList<BackupEntry> ListBackups()
@@ -765,10 +842,15 @@ public sealed class AntigravityInjectionService : IInjectionService
                         !string.IsNullOrWhiteSpace(prevAt) &&
                         !string.Equals(prevRt, prevAcc.RefreshToken, StringComparison.Ordinal))
                     {
-                        prevAcc.NativeDesktopRefreshToken = prevRt;
-                        prevAcc.NativeDesktopAccessToken = prevAt;
-                        prevAcc.NativeDesktopTokenExpiresAtUtc = prevExp;
-                        result.StepsLog.Add($"Önceki hesabın kalıcı masaüstü oturumu kasaya kaydedildi ({prevAcc.Email}).");
+                        var prevClientId = await OAuthService.InspectAccessTokenClientIdAsync(prevAt, ct);
+                        if (!string.IsNullOrWhiteSpace(prevClientId) &&
+                            !string.Equals(prevClientId, AntigravityConstants.ClientId, StringComparison.OrdinalIgnoreCase))
+                        {
+                            prevAcc.NativeDesktopRefreshToken = prevRt;
+                            prevAcc.NativeDesktopAccessToken = prevAt;
+                            prevAcc.NativeDesktopTokenExpiresAtUtc = prevExp;
+                            result.StepsLog.Add($"Önceki hesabın kalıcı masaüstü oturumu kasaya kaydedildi ({prevAcc.Email}).");
+                        }
                     }
                 }
             }
@@ -808,25 +890,29 @@ public sealed class AntigravityInjectionService : IInjectionService
             }
         }
 
-        // Always keep Windows Credential Manager target 'gemini:antigravity-unified' synced
-        var writerIdToUse = isAccountChanged ? null : existingWriterId;
-        byte[] blobToWrite;
-        if (targetAccount.HasFreshNativeDesktopCredential)
+        // Keep Windows Credential Manager target 'gemini:antigravity-unified' synced when Desktop App is targeted
+        // (or when Desktop App is not installed and we're writing the shared unified credential).
+        var wroteUnifiedCred = false;
+        if (applyDesktopApp || !desktopAvailable)
         {
-            blobToWrite = BuildNativeUnifiedCredentialBytes(targetAccount, writerIdToUse);
-            result.StepsLog.Add("Kalıcı yerel Antigravity oturumu (taze Native Client token) enjekte edildi.");
-        }
-        else
-        {
-            blobToWrite = BuildUnifiedCredentialBytes(targetAccount, writerIdToUse);
-            result.StepsLog.Add("Taze GravityShift OAuth token'ı enjekte edildi — arka plan canlı tutma köprüsü aktif.");
-        }
+            var blobToWrite = BuildBestUnifiedCredentialBytes(targetAccount, existingWriterId: null, out var credentialModeNote);
+            result.StepsLog.Add(credentialModeNote);
 
-        WriteWindowsCredential(
-            AntigravityConstants.CredentialTargetName,
-            AntigravityConstants.CredentialUserName,
-            blobToWrite);
-        result.StepsLog.Add($"Windows Credential Manager '{AntigravityConstants.CredentialTargetName}' güncellendi.");
+            WriteWindowsCredential(
+                AntigravityConstants.CredentialTargetName,
+                AntigravityConstants.CredentialUserName,
+                blobToWrite);
+
+            // Post-write exact byte verification: confirm Windows Credential Manager persisted our exact payload
+            var verifiedBytes = ReadWindowsCredential(AntigravityConstants.CredentialTargetName);
+            if (verifiedBytes is null || !verifiedBytes.AsSpan().SequenceEqual(blobToWrite))
+            {
+                throw new InvalidOperationException(
+                    $"Windows Credential Manager '{AntigravityConstants.CredentialTargetName}' yazma doğrulaması başarısız oldu.");
+            }
+            wroteUnifiedCred = true;
+            result.StepsLog.Add($"Windows Credential Manager '{AntigravityConstants.CredentialTargetName}' güncellendi ve doğrulandı.");
+        }
 
         if (applyIde)
         {
@@ -849,6 +935,18 @@ public sealed class AntigravityInjectionService : IInjectionService
             {
                 result.StepsLog.Add($"[ROLLBACK] IDE state.vscdb yazma hatası ({ex.Message}) — yedekten geri yükleniyor...");
                 RestoreIdeSqliteFilesFromBackup(liveIdeStateDb, ideBackupDir);
+                if (wroteUnifiedCred && existingCred is not null && existingCred.Length > 0)
+                {
+                    try
+                    {
+                        WriteWindowsCredential(
+                            AntigravityConstants.CredentialTargetName,
+                            AntigravityConstants.CredentialUserName,
+                            existingCred);
+                        result.StepsLog.Add("[ROLLBACK] Windows Credential Manager eski oturuma geri yüklendi.");
+                    }
+                    catch { /* best-effort rollback */ }
+                }
                 result.StepsLog.Add("[ROLLBACK] IDE state.vscdb (+ WAL/SHM) başarıyla geri yüklendi.");
                 throw;
             }
@@ -876,7 +974,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             {
                 if (!string.IsNullOrWhiteSpace(desktopExe) && File.Exists(desktopExe))
                 {
-                    Process.Start(new ProcessStartInfo { FileName = desktopExe, UseShellExecute = true });
+                    using var _ = Process.Start(new ProcessStartInfo { FileName = desktopExe, UseShellExecute = true });
                     result.StepsLog.Add($"Antigravity Desktop App yeniden başlatıldı: {desktopExe}");
                 }
                 else
@@ -889,7 +987,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             {
                 if (!string.IsNullOrWhiteSpace(ideExe) && File.Exists(ideExe))
                 {
-                    Process.Start(new ProcessStartInfo { FileName = ideExe, UseShellExecute = true });
+                    using var _ = Process.Start(new ProcessStartInfo { FileName = ideExe, UseShellExecute = true });
                     result.StepsLog.Add($"Antigravity IDE yeniden başlatıldı: {ideExe}");
                 }
                 else
@@ -908,6 +1006,17 @@ public sealed class AntigravityInjectionService : IInjectionService
         AccountProfile account,
         bool allowDryRunFallback)
     {
+        // IDE state.vscdb uses client 1071006060591, so prefer GravityShift's managed OAuth token whenever fresh
+        var hasFreshManaged = !string.IsNullOrWhiteSpace(account.AccessToken) &&
+                              !string.IsNullOrWhiteSpace(account.RefreshToken) &&
+                              !string.Equals(account.RefreshToken, account.NativeDesktopRefreshToken, StringComparison.Ordinal) &&
+                              account.TokenExpiresAtUtc > DateTimeOffset.UtcNow.AddMinutes(5);
+
+        if (hasFreshManaged)
+        {
+            return (account.AccessToken, account.RefreshToken, account.TokenExpiresAtUtc.ToUniversalTime());
+        }
+
         if (account.HasFreshNativeDesktopCredential)
         {
             return (
@@ -985,7 +1094,22 @@ public sealed class AntigravityInjectionService : IInjectionService
                 catch { /* already exited */ }
             }
 
-            await Task.Delay(2500, ct);
+            // Poll up to 2.5s for graceful close instead of unconditionally blocking
+            for (var wait = 0; wait < 16; wait++)
+            {
+                var anyRunning = false;
+                foreach (var pid in targetPids)
+                {
+                    try
+                    {
+                        using var proc = Process.GetProcessById(pid);
+                        if (!proc.HasExited) { anyRunning = true; break; }
+                    }
+                    catch { /* exited */ }
+                }
+                if (!anyRunning) break;
+                await Task.Delay(150, ct);
+            }
 
             foreach (var pid in targetPids)
             {
@@ -1009,7 +1133,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             result.StepsLog.Add("Hedeflenen çalışan Antigravity / IDE süreci bulunamadı.");
         }
 
-        // Also close companion Antigravity language_server processes so stale session state/locks are released
+        // Close ONLY targeted companion language_server processes (Desktop App vs IDE) so untargeted app stays live
         var closedLangServers = 0;
         foreach (var lsName in new[] { "language_server", "language_server_windows_x64" })
         {
@@ -1023,6 +1147,11 @@ public sealed class AntigravityInjectionService : IInjectionService
                         exePath.Contains("antigravity", StringComparison.OrdinalIgnoreCase) &&
                         !ls.HasExited)
                     {
+                        var isIdeLs = AntigravityPathDetector.IsVsCodeBasedIdeInstall(exePath) ||
+                                      exePath.Contains(@"\extensions\", StringComparison.OrdinalIgnoreCase);
+                        if ((isIdeLs && !closeIde) || (!isIdeLs && !closeDesktopApp))
+                            continue;
+
                         ls.Kill(entireProcessTree: true);
                         await ls.WaitForExitAsync(ct);
                         closedLangServers++;
@@ -1039,7 +1168,32 @@ public sealed class AntigravityInjectionService : IInjectionService
         if (closedLangServers > 0)
             result.StepsLog.Add($"Antigravity yardımcı süreçleri (language_server × {closedLangServers}) kapatıldı.");
 
-        await Task.Delay(600, ct);
+        // Poll up to 4s until all targeted Antigravity / language_server processes have fully exited
+        // so no late-exiting process can overwrite our freshly written credential or app_storage.json
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            var anyStillAlive = false;
+            foreach (var pid in targetPids)
+            {
+                try
+                {
+                    using var p = Process.GetProcessById(pid);
+                    if (!p.HasExited)
+                    {
+                        anyStillAlive = true;
+                        break;
+                    }
+                }
+                catch { /* exited */ }
+            }
+
+            if (!anyStillAlive)
+                break;
+
+            await Task.Delay(200, ct);
+        }
+
+        await Task.Delay(400, ct);
         return (wasDesktopRunning, wasIdeRunning);
     }
 
@@ -1087,6 +1241,57 @@ public sealed class AntigravityInjectionService : IInjectionService
         }
     }
 
+    /// <summary>
+    /// Chooses the strongest unified credential payload for Antigravity Desktop App:
+    /// 1) Fresh Native Desktop token (client 884354919052) -> instant login + infinite self-refresh.
+    /// 2) Hybrid (fresh GravityShift access_token + saved NativeDesktopRefreshToken 884354919052) ->
+    ///    instant login NOW + Antigravity natively self-refreshes across PC shutdowns/sleep!
+    /// 3) Managed GravityShift OAuth token -> instant login + kept alive by startup/wake/background bridge.
+    /// </summary>
+    private static byte[] BuildBestUnifiedCredentialBytes(
+        AccountProfile account,
+        string? existingWriterId,
+        out string modeDescription)
+    {
+        if (account.HasFreshNativeDesktopCredential)
+        {
+            modeDescription = "Kalıcı yerel Antigravity oturumu (taze Native Client token) enjekte edildi.";
+            return BuildNativeUnifiedCredentialBytes(account, existingWriterId);
+        }
+
+        if (account.HasNativeDesktopCredential &&
+            !string.IsNullOrWhiteSpace(account.AccessToken) &&
+            account.TokenExpiresAtUtc > DateTimeOffset.UtcNow.AddMinutes(1))
+        {
+            var writerId = !string.IsNullOrWhiteSpace(existingWriterId)
+                ? existingWriterId
+                : Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+
+            var expiry = account.TokenExpiresAtUtc.ToLocalTime().ToString("O");
+            var payload = new
+            {
+                token = new
+                {
+                    access_token = account.AccessToken,
+                    token_type = "Bearer",
+                    refresh_token = account.NativeDesktopRefreshToken!,
+                    expiry
+                },
+                auth_method = "consumer",
+                unified = true,
+                id_token_email = account.Email,
+                writer_id = writerId
+            };
+
+            modeDescription = "Hibrit kalıcı oturum (taze Access Token + Native Refresh Token) enjekte edildi — PC kapansa da otomatik yenilenir.";
+            var json = JsonSerializer.Serialize(payload, CredentialJsonOptions);
+            return Encoding.UTF8.GetBytes(json);
+        }
+
+        modeDescription = "Taze GravityShift OAuth token'ı enjekte edildi — başlangıç/uyku dönüşü canlı tutma köprüsü aktif.";
+        return BuildUnifiedCredentialBytes(account, existingWriterId);
+    }
+
     private static byte[] BuildUnifiedCredentialBytes(AccountProfile account, string? existingWriterId)
     {
         var writerId = !string.IsNullOrWhiteSpace(existingWriterId)
@@ -1112,7 +1317,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             writer_id = writerId
         };
 
-        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = false });
+        var json = JsonSerializer.Serialize(payload, CredentialJsonOptions);
         return Encoding.UTF8.GetBytes(json);
     }
 
@@ -1142,7 +1347,7 @@ public sealed class AntigravityInjectionService : IInjectionService
             writer_id = writerId
         };
 
-        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = false });
+        var json = JsonSerializer.Serialize(payload, CredentialJsonOptions);
         return Encoding.UTF8.GetBytes(json);
     }
 

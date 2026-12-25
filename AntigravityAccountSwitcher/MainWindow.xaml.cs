@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private bool _initialized;
     private bool _allowExit;
     private bool _updateCheckInFlight;
+    private DateTimeOffset _lastPowerResumeHandledUtc = DateTimeOffset.MinValue;
 
     public MainViewModel ViewModel { get; }
 
@@ -414,6 +415,22 @@ public sealed partial class MainWindow : Window
             _cloudPollTimer.Stop();
             _trayService.Dispose();
             Close();
+        });
+        _trayService.PowerResumed += () => DispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                var now = DateTimeOffset.UtcNow;
+                if (now - _lastPowerResumeHandledUtc < TimeSpan.FromSeconds(15))
+                    return;
+                _lastPowerResumeHandledUtc = now;
+
+                // Give Windows network stack 2s to reconnect after sleep/hibernate, then immediately restore sessions
+                await Task.Delay(TimeSpan.FromSeconds(2));
+                await ViewModel.Dashboard.EnsureActiveDesktopSessionAliveAsync("wake");
+                await ViewModel.RunCloudHeartbeatPollAsync();
+            }
+            catch { /* non-fatal wake handler */ }
         });
     }
 

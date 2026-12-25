@@ -39,6 +39,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly DispatcherQueue _dispatcherQueue;
     private readonly List<AccountProfile> _allAccounts = [];
     private readonly HashSet<Guid> _notifiedDeadAccountIds = [];
+    private readonly SemaphoreSlim _sessionRecoveryLock = new(1, 1);
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -369,7 +370,101 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         if (_allAccounts.Count > 0)
         {
+            // Priority 1: Immediately refresh & restore the active Antigravity desktop session before syncing the whole fleet
+            await EnsureActiveDesktopSessionAliveAsync("startup");
             await RunKeepAliveAndSyncAsync(forceTokenRefresh: false, showBannerMessage: false);
+        }
+    }
+
+    /// <summary>
+    /// Fast-path guard executed immediately on app startup and Windows wake-from-sleep (PowerModes.Resume).
+    /// Refreshes the active Antigravity account's token first and restores/updates Windows Credential Manager
+    /// so Antigravity never drops to the Sign-In screen after a long PC shutdown or sleep.
+    /// </summary>
+    public async Task EnsureActiveDesktopSessionAliveAsync(string reason = "wake")
+    {
+        if (_settings.IsDryRunMode || _allAccounts.Count == 0 || IsBusy)
+            return;
+
+        if (!await _sessionRecoveryLock.WaitAsync(0))
+            return;
+
+        try
+        {
+            if (IsBusy)
+                return;
+
+            if (await _injectionService.CaptureNativeDesktopCredentialIfMatchingAsync(_allAccounts))
+                await _vaultService.SaveAccountsAsync(_allAccounts);
+
+            var liveSession = _injectionService.DetectLiveDesktopSession(_settings);
+            var activeAcc = _allAccounts.FirstOrDefault(a => a.Status == AccountStatus.Active)
+                            ?? (!string.IsNullOrWhiteSpace(liveSession.DesktopActiveEmail)
+                                ? _allAccounts.FirstOrDefault(a => string.Equals(a.Email, liveSession.DesktopActiveEmail, StringComparison.OrdinalIgnoreCase))
+                                : null);
+
+            if (activeAcc is null || string.IsNullOrWhiteSpace(activeAcc.RefreshToken) || activeAcc.IsDeadOrRevoked)
+                return;
+
+            // Skip native-only imported accounts (no GravityShift refresh token to exchange)
+            if (!string.IsNullOrWhiteSpace(activeAcc.NativeDesktopRefreshToken) &&
+                string.Equals(activeAcc.RefreshToken, activeAcc.NativeDesktopRefreshToken, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var needsForce = !liveSession.HasUnifiedCredential ||
+                             activeAcc.TokenExpiresAtUtc <= DateTimeOffset.UtcNow.AddMinutes(25);
+
+            // On wake from sleep, laptop Wi-Fi/DHCP often needs 4-10s to reconnect — retry transient network errors with backoff
+            var retryDelaysSec = string.Equals(reason, "wake", StringComparison.OrdinalIgnoreCase)
+                ? new[] { 2, 4, 8 }
+                : Array.Empty<int>();
+
+            var tokenRefreshed = false;
+            for (var attempt = 0; attempt <= retryDelaysSec.Length; attempt++)
+            {
+                try
+                {
+                    if (needsForce)
+                        await _oauthService.ForceRefreshTokenAsync(activeAcc);
+                    else
+                        await _oauthService.EnsureValidAccessTokenAsync(activeAcc);
+                    tokenRefreshed = true;
+                    break;
+                }
+                catch (Exception ex) when ((ex is HttpRequestException || ex is TaskCanceledException) && attempt < retryDelaysSec.Length)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(retryDelaysSec[attempt]));
+                }
+            }
+
+            if (IsBusy || !_allAccounts.Any(a => a.Id == activeAcc.Id))
+                return;
+
+            var synced = tokenRefreshed && _injectionService.SyncRefreshedTokenToLiveDesktopIfManaged(
+                activeAcc,
+                _settings,
+                allowRestoreIfMissing: true);
+
+            // Always persist rotated tokens or health state changes back to vault
+            if (_allAccounts.Any(a => a.Id == activeAcc.Id))
+                await _vaultService.UpsertAccountAsync(activeAcc);
+
+            RefreshDesktopSession();
+            if (activeAcc.IsDeadOrRevoked)
+                RebuildCollections(preferAccountId: SelectedAccount?.Id);
+
+            if (synced)
+                _logger.Log("TOKEN", $"Aktif Antigravity oturumu güvenceye alındı ({reason}).", activeAcc.Email);
+        }
+        catch (Exception ex)
+        {
+            _logger.Log("ERROR", $"Aktif oturum başlangıç/uyku onarımı başarısız ({reason}).", null, ex.Message);
+        }
+        finally
+        {
+            _sessionRecoveryLock.Release();
         }
     }
 
@@ -649,7 +744,10 @@ public sealed partial class DashboardViewModel : ObservableObject
                     else
                         await _oauthService.EnsureValidAccessTokenAsync(acc);
 
-                    _injectionService.SyncRefreshedTokenToLiveDesktopIfManaged(acc, _settings);
+                    _injectionService.SyncRefreshedTokenToLiveDesktopIfManaged(
+                        acc,
+                        _settings,
+                        allowRestoreIfMissing: acc.Status == AccountStatus.Active);
 
                     await _quotaService.SyncAccountQuotasAsync(acc);
                     _analytics.RecordQuotaSnapshot(acc);
