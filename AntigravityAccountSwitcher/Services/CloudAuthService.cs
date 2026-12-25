@@ -585,9 +585,11 @@ public sealed class CloudAuthService : ICloudAuthService
 
         if (session.AccessTokenExpiresAtUtc <= DateTimeOffset.UtcNow.AddSeconds(30))
         {
-            var refreshed = await TryRefreshTokenAsync(session.AccessToken, ct);
-            if (!refreshed)
+            var refreshOutcome = await TryRefreshTokenCoreAsync(session.AccessToken, ct);
+            if (refreshOutcome == RefreshOutcome.PermanentlyRevoked)
                 throw new UnauthorizedAccessException("Cloud session expired or revoked.");
+            if (refreshOutcome == RefreshOutcome.TransientFailure)
+                throw new HttpRequestException("Temporary network or server error while refreshing Cloud session.");
 
             session = _currentSession!;
         }
@@ -603,8 +605,10 @@ public sealed class CloudAuthService : ICloudAuthService
 
         if (res.StatusCode == HttpStatusCode.Unauthorized)
         {
-            var refreshed = await TryRefreshTokenAsync(usedToken, ct);
-            if (!refreshed)
+            var refreshOutcome = await TryRefreshTokenCoreAsync(usedToken, ct);
+            if (refreshOutcome == RefreshOutcome.TransientFailure)
+                throw new HttpRequestException("Temporary network or server error while refreshing Cloud session.");
+            if (refreshOutcome != RefreshOutcome.Succeeded)
                 return res;
 
             var updated = _currentSession!;
@@ -763,20 +767,43 @@ public sealed class CloudAuthService : ICloudAuthService
         return unread;
     }
 
-    private async Task<bool> TryRefreshTokenAsync(string failedAccessToken, CancellationToken ct)
+    private enum RefreshOutcome
+    {
+        Succeeded,
+        TransientFailure,
+        PermanentlyRevoked
+    }
+
+    private static bool IsPermanentRevocationError(HttpStatusCode statusCode, string? errorCode)
+    {
+        if (statusCode != HttpStatusCode.Unauthorized)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(errorCode))
+            return false;
+
+        return errorCode.Equals("remote_wipe_required", StringComparison.OrdinalIgnoreCase)
+            || errorCode.Equals("session_revoked", StringComparison.OrdinalIgnoreCase)
+            || errorCode.Equals("invalid_refresh_token", StringComparison.OrdinalIgnoreCase)
+            || errorCode.Equals("refresh_token_expired", StringComparison.OrdinalIgnoreCase)
+            || errorCode.Equals("refresh_token_reused", StringComparison.OrdinalIgnoreCase)
+            || errorCode.Equals("unauthorized", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<RefreshOutcome> TryRefreshTokenCoreAsync(string failedAccessToken, CancellationToken ct)
     {
         await _refreshLock.WaitAsync(ct);
         try
         {
             var session = _currentSession;
             if (session is null || string.IsNullOrWhiteSpace(session.RefreshToken))
-                return false;
+                return RefreshOutcome.PermanentlyRevoked;
 
             // Another caller already rotated the token while we waited on _refreshLock
             if (!string.Equals(session.AccessToken, failedAccessToken, StringComparison.Ordinal) &&
                 session.AccessTokenExpiresAtUtc > DateTimeOffset.UtcNow.AddSeconds(30))
             {
-                return true;
+                return RefreshOutcome.Succeeded;
             }
 
             var res = await _crypto.SendEncryptedRequestAsync(
@@ -790,39 +817,48 @@ public sealed class CloudAuthService : ICloudAuthService
             if ((int)res.StatusCode >= 400)
             {
                 var errDto = TryParseApiError(res.JsonBody);
-                var isWipe = errDto?.RemoteWipe == true ||
-                             string.Equals(errDto?.Error, "remote_wipe_required", StringComparison.OrdinalIgnoreCase);
-                var errMsg = ExtractErrorMessage(res.JsonBody, "Session expired or revoked.");
-                _logger.Log("CLOUD", isWipe ? "Uzaktan kasa temizleme (Remote Wipe) komutu alındı." : "Bulut oturumu yenilenemedi ve sonlandırıldı.", session.UserEmail, errMsg);
-                await ClearSessionFileAsync(ct);
-                if (isWipe)
-                    RemoteWipeDetected?.Invoke(errMsg);
-                else
-                    SessionInvalidated?.Invoke(errMsg);
-                return false;
+                var errMsg = ExtractErrorMessage(res.JsonBody, $"HTTP {(int)res.StatusCode}");
+
+                // Only terminate local session on explicit HTTP 401 revocation/expiry errors.
+                // Never drop Cloud session on transient 400/408/409/429/5xx errors.
+                if (IsPermanentRevocationError(res.StatusCode, errDto?.Error))
+                {
+                    var isWipe = errDto?.RemoteWipe == true ||
+                                 string.Equals(errDto?.Error, "remote_wipe_required", StringComparison.OrdinalIgnoreCase);
+                    _logger.Log("CLOUD", isWipe ? "Uzaktan kasa temizleme (Remote Wipe) komutu alındı." : "Bulut oturumu sunucu tarafından sonlandırıldı.", session.UserEmail, errMsg);
+                    await ClearSessionFileAsync(ct);
+                    if (isWipe)
+                        RemoteWipeDetected?.Invoke(errMsg);
+                    else
+                        SessionInvalidated?.Invoke(errMsg);
+                    return RefreshOutcome.PermanentlyRevoked;
+                }
+
+                _logger.Log("CLOUD", $"Bulut token yenileme geçici hata aldı (oturum korundu, tekrar denenecek): HTTP {(int)res.StatusCode}", session.UserEmail, errMsg);
+                return RefreshOutcome.TransientFailure;
             }
 
             var dto = JsonSerializer.Deserialize<CloudRefreshResponse>(res.JsonBody, JsonOptions);
             if (dto is null || !dto.Ok || string.IsNullOrWhiteSpace(dto.AccessToken))
             {
-                await ClearSessionFileAsync(ct);
-                SessionInvalidated?.Invoke("Invalid token refresh response.");
-                return false;
+                _logger.Log("CLOUD", "Bulut token yenileme yanıtı geçici olarak okunamadı (oturum korundu).", session.UserEmail);
+                return RefreshOutcome.TransientFailure;
             }
 
             session.AccessToken = dto.AccessToken;
-            session.RefreshToken = dto.RefreshToken;
+            if (!string.IsNullOrWhiteSpace(dto.RefreshToken))
+                session.RefreshToken = dto.RefreshToken;
             session.AccessTokenExpiresAtUtc = DateTimeOffset.UtcNow.AddSeconds(Math.Max(60, dto.ExpiresIn));
             if (!string.IsNullOrWhiteSpace(dto.DeviceId))
                 session.DeviceId = dto.DeviceId;
 
             await SaveSessionAsync(session, ct);
-            return true;
+            return RefreshOutcome.Succeeded;
         }
         catch (Exception ex)
         {
-            _logger.Log("ERROR", "Bulut token yenileme hatası.", _currentSession?.UserEmail, ex.Message);
-            return false;
+            _logger.Log("CLOUD", "Bulut token yenilemede geçici ağ/bağlantı hatası (oturum korundu).", _currentSession?.UserEmail, ex.Message);
+            return RefreshOutcome.TransientFailure;
         }
         finally
         {

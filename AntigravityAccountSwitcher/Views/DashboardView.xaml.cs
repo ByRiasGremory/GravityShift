@@ -82,6 +82,8 @@ public sealed partial class DashboardView : UserControl
         }
 
         await ViewModel.ActivateAccountCommand.ExecuteAsync(card);
+        if (ViewModel.StatusMessage.Contains("(aicode)", StringComparison.OrdinalIgnoreCase))
+            ReauthAccountRequested?.Invoke(card);
     }
 
     private async void OnSyncSelectedClick(object sender, RoutedEventArgs e)
@@ -221,6 +223,8 @@ public sealed partial class DashboardView : UserControl
         }
 
         await ViewModel.ActivateAccountCommand.ExecuteAsync(card);
+        if (ViewModel.StatusMessage.Contains("(aicode)", StringComparison.OrdinalIgnoreCase))
+            ReauthAccountRequested?.Invoke(card);
     }
 
     private async void OnSyncAccountContextClick(object sender, RoutedEventArgs e)

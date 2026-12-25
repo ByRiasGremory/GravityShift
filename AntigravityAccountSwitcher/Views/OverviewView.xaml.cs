@@ -55,6 +55,8 @@ public sealed partial class OverviewView : UserControl
         }
 
         await ViewModel.ActivateAccountCommand.ExecuteAsync(card);
+        if (ViewModel.StatusMessage.Contains("(aicode)", StringComparison.OrdinalIgnoreCase))
+            ReauthAccountRequested?.Invoke(card);
     }
 
     private async void OnSyncAccountClick(object sender, RoutedEventArgs e)
