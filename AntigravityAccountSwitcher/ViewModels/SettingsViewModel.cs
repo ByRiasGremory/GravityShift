@@ -540,6 +540,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         CloudDevices.Clear();
         foreach (var d in devices)
         {
+            if (d.RevokedAtUtc.HasValue)
+                continue;
+
             var statusParts = new List<string>();
             if (!string.IsNullOrWhiteSpace(d.OsVersion))
                 statusParts.Add(d.OsVersion);
