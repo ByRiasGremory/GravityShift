@@ -21,7 +21,13 @@ public enum AccountSortMode
     Smart,
     QuotaDesc,
     QuotaAsc,
+    Gemini5hDesc,
+    Gemini5hAsc,
+    Claude5hDesc,
     WeeklyDesc,
+    WeeklyAsc,
+    GeminiWeeklyDesc,
+    ClaudeWeeklyDesc,
     NameAsc
 }
 
@@ -68,7 +74,13 @@ public sealed partial class DashboardViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SortSmartBg))]
     [NotifyPropertyChangedFor(nameof(SortQuotaDescBg))]
     [NotifyPropertyChangedFor(nameof(SortQuotaAscBg))]
+    [NotifyPropertyChangedFor(nameof(SortGemini5hDescBg))]
+    [NotifyPropertyChangedFor(nameof(SortGemini5hAscBg))]
+    [NotifyPropertyChangedFor(nameof(SortClaude5hDescBg))]
     [NotifyPropertyChangedFor(nameof(SortWeeklyDescBg))]
+    [NotifyPropertyChangedFor(nameof(SortWeeklyAscBg))]
+    [NotifyPropertyChangedFor(nameof(SortGeminiWeeklyDescBg))]
+    [NotifyPropertyChangedFor(nameof(SortClaudeWeeklyDescBg))]
     [NotifyPropertyChangedFor(nameof(SortNameAscBg))]
     private AccountSortMode _sortMode = AccountSortMode.Smart;
 
@@ -88,14 +100,26 @@ public sealed partial class DashboardViewModel : ObservableObject
     public SolidColorBrush SortSmartBg => GetPillBrush(SortMode == AccountSortMode.Smart);
     public SolidColorBrush SortQuotaDescBg => GetPillBrush(SortMode == AccountSortMode.QuotaDesc);
     public SolidColorBrush SortQuotaAscBg => GetPillBrush(SortMode == AccountSortMode.QuotaAsc);
+    public SolidColorBrush SortGemini5hDescBg => GetPillBrush(SortMode == AccountSortMode.Gemini5hDesc);
+    public SolidColorBrush SortGemini5hAscBg => GetPillBrush(SortMode == AccountSortMode.Gemini5hAsc);
+    public SolidColorBrush SortClaude5hDescBg => GetPillBrush(SortMode == AccountSortMode.Claude5hDesc);
     public SolidColorBrush SortWeeklyDescBg => GetPillBrush(SortMode == AccountSortMode.WeeklyDesc);
+    public SolidColorBrush SortWeeklyAscBg => GetPillBrush(SortMode == AccountSortMode.WeeklyAsc);
+    public SolidColorBrush SortGeminiWeeklyDescBg => GetPillBrush(SortMode == AccountSortMode.GeminiWeeklyDesc);
+    public SolidColorBrush SortClaudeWeeklyDescBg => GetPillBrush(SortMode == AccountSortMode.ClaudeWeeklyDesc);
     public SolidColorBrush SortNameAscBg => GetPillBrush(SortMode == AccountSortMode.NameAsc);
 
     public string CurrentSortModeText => SortMode switch
     {
         AccountSortMode.QuotaDesc => _loc.Get("SortQuotaDesc"),
         AccountSortMode.QuotaAsc => _loc.Get("SortQuotaAsc"),
+        AccountSortMode.Gemini5hDesc => _loc.Get("SortGemini5hDesc"),
+        AccountSortMode.Gemini5hAsc => _loc.Get("SortGemini5hAsc"),
+        AccountSortMode.Claude5hDesc => _loc.Get("SortClaude5hDesc"),
         AccountSortMode.WeeklyDesc => _loc.Get("SortWeeklyDesc"),
+        AccountSortMode.WeeklyAsc => _loc.Get("SortWeeklyAsc"),
+        AccountSortMode.GeminiWeeklyDesc => _loc.Get("SortGeminiWeeklyDesc"),
+        AccountSortMode.ClaudeWeeklyDesc => _loc.Get("SortClaudeWeeklyDesc"),
         AccountSortMode.NameAsc => _loc.Get("SortNameAsc"),
         _ => _loc.Get("SortSmart")
     };
@@ -1324,10 +1348,44 @@ public sealed partial class DashboardViewModel : ObservableObject
                 .ThenBy(a => a.Quotas.EffectiveWeeklyPct)
                 .ThenBy(a => a.CreatedAtUtc),
 
+            AccountSortMode.Gemini5hDesc => matches
+                .OrderByDescending(a => a.Quotas.EffectiveGeminiPct)
+                .ThenByDescending(a => a.Quotas.PrimaryGeminiWeeklyPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .ThenBy(a => a.CreatedAtUtc),
+
+            AccountSortMode.Gemini5hAsc => matches
+                .OrderBy(a => a.Quotas.EffectiveGeminiPct)
+                .ThenBy(a => a.Quotas.PrimaryGeminiWeeklyPct)
+                .ThenBy(a => a.CreatedAtUtc),
+
+            AccountSortMode.Claude5hDesc => matches
+                .OrderByDescending(a => a.Quotas.HasClaudeAccess ? 1 : 0)
+                .ThenByDescending(a => a.Quotas.EffectiveClaudePct)
+                .ThenByDescending(a => a.Quotas.PrimaryClaudeWeeklyPct)
+                .ThenBy(a => a.CreatedAtUtc),
+
             AccountSortMode.WeeklyDesc => matches
                 .OrderByDescending(a => a.Quotas.EffectiveWeeklyPct)
                 .ThenByDescending(a => a.Quotas.OverallHealthPct)
                 .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .ThenBy(a => a.CreatedAtUtc),
+
+            AccountSortMode.WeeklyAsc => matches
+                .OrderBy(a => a.Quotas.EffectiveWeeklyPct)
+                .ThenBy(a => a.Quotas.OverallHealthPct)
+                .ThenBy(a => a.CreatedAtUtc),
+
+            AccountSortMode.GeminiWeeklyDesc => matches
+                .OrderByDescending(a => a.Quotas.IsGeminiWeeklyDepleted ? -1.0 : a.Quotas.PrimaryGeminiWeeklyPct)
+                .ThenByDescending(a => a.Quotas.EffectiveGeminiPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .ThenBy(a => a.CreatedAtUtc),
+
+            AccountSortMode.ClaudeWeeklyDesc => matches
+                .OrderByDescending(a => a.Quotas.HasClaudeAccess ? 1 : 0)
+                .ThenByDescending(a => a.Quotas.IsClaudeWeeklyDepleted ? -1.0 : a.Quotas.PrimaryClaudeWeeklyPct)
+                .ThenByDescending(a => a.Quotas.EffectiveClaudePct)
                 .ThenBy(a => a.CreatedAtUtc),
 
             AccountSortMode.NameAsc => matches

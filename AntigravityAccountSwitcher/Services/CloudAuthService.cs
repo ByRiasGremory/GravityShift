@@ -34,6 +34,7 @@ public sealed class CloudAuthService : ICloudAuthService
     private readonly string _tombstonesPath;
 
     private CloudSessionState? _currentSession;
+    private int _consecutiveRefreshConflicts;
 
     public event Action<CloudSessionState?>? SessionChanged;
     public event Action<string>? SessionInvalidated;
@@ -819,24 +820,33 @@ public sealed class CloudAuthService : ICloudAuthService
                 var errDto = TryParseApiError(res.JsonBody);
                 var errMsg = ExtractErrorMessage(res.JsonBody, $"HTTP {(int)res.StatusCode}");
 
-                // Only terminate local session on explicit HTTP 401 revocation/expiry errors.
-                // Never drop Cloud session on transient 400/408/409/429/5xx errors.
-                if (IsPermanentRevocationError(res.StatusCode, errDto?.Error))
+                // Only terminate local session on explicit HTTP 401 revocation/expiry errors,
+                // OR if HTTP 409 refresh_conflict repeats 3+ times in a row (permanent token desync).
+                var isRepeatedConflict = res.StatusCode == HttpStatusCode.Conflict &&
+                                         Interlocked.Increment(ref _consecutiveRefreshConflicts) >= 3;
+
+                if (IsPermanentRevocationError(res.StatusCode, errDto?.Error) || isRepeatedConflict)
                 {
+                    Interlocked.Exchange(ref _consecutiveRefreshConflicts, 0);
                     var isWipe = errDto?.RemoteWipe == true ||
                                  string.Equals(errDto?.Error, "remote_wipe_required", StringComparison.OrdinalIgnoreCase);
-                    _logger.Log("CLOUD", isWipe ? "Uzaktan kasa temizleme (Remote Wipe) komutu alındı." : "Bulut oturumu sunucu tarafından sonlandırıldı.", session.UserEmail, errMsg);
+                    var reason = isRepeatedConflict
+                        ? "Bulut oturum anahtarı sunucuyla eşleşmiyor — lütfen tek tıkla yeniden bağlanın."
+                        : (isWipe ? "Uzaktan kasa temizleme (Remote Wipe) komutu alındı." : "Bulut oturumu sunucu tarafından sonlandırıldı.");
+                    _logger.Log("CLOUD", reason, session.UserEmail, errMsg);
                     await ClearSessionFileAsync(ct);
                     if (isWipe)
                         RemoteWipeDetected?.Invoke(errMsg);
                     else
-                        SessionInvalidated?.Invoke(errMsg);
+                        SessionInvalidated?.Invoke(reason);
                     return RefreshOutcome.PermanentlyRevoked;
                 }
 
                 _logger.Log("CLOUD", $"Bulut token yenileme geçici hata aldı (oturum korundu, tekrar denenecek): HTTP {(int)res.StatusCode}", session.UserEmail, errMsg);
                 return RefreshOutcome.TransientFailure;
             }
+
+            Interlocked.Exchange(ref _consecutiveRefreshConflicts, 0);
 
             var dto = JsonSerializer.Deserialize<CloudRefreshResponse>(res.JsonBody, JsonOptions);
             if (dto is null || !dto.Ok || string.IsNullOrWhiteSpace(dto.AccessToken))

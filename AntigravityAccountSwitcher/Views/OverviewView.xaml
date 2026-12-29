@@ -274,9 +274,18 @@
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
                                     <MenuFlyoutItem Text="{x:Bind Loc.SortSmart, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="Smart" />
+                                    <MenuFlyoutSeparator />
                                     <MenuFlyoutItem Text="{x:Bind Loc.SortQuotaDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="QuotaDesc" />
                                     <MenuFlyoutItem Text="{x:Bind Loc.SortQuotaAsc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="QuotaAsc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortGemini5hDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="Gemini5hDesc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortGemini5hAsc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="Gemini5hAsc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortClaude5hDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="Claude5hDesc" />
+                                    <MenuFlyoutSeparator />
                                     <MenuFlyoutItem Text="{x:Bind Loc.SortWeeklyDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="WeeklyDesc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortWeeklyAsc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="WeeklyAsc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortGeminiWeeklyDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="GeminiWeeklyDesc" />
+                                    <MenuFlyoutItem Text="{x:Bind Loc.SortClaudeWeeklyDesc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="ClaudeWeeklyDesc" />
+                                    <MenuFlyoutSeparator />
                                     <MenuFlyoutItem Text="{x:Bind Loc.SortNameAsc, Mode=OneWay}" Command="{x:Bind ViewModel.SetSortModeCommand}" CommandParameter="NameAsc" />
                                 </MenuFlyout>
                             </Button.Flyout>
