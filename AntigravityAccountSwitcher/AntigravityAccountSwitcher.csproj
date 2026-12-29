@@ -5,14 +5,14 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>AntigravityAccountSwitcher</RootNamespace>
     <AssemblyName>GravityShift</AssemblyName>
-    <Version>1.0.5</Version>
-    <AssemblyVersion>1.0.5.0</AssemblyVersion>
-    <FileVersion>1.0.5.0</FileVersion>
-    <InformationalVersion>1.0.5</InformationalVersion>
+    <Version>1.0.6</Version>
+    <AssemblyVersion>1.0.6.0</AssemblyVersion>
+    <FileVersion>1.0.6.0</FileVersion>
+    <InformationalVersion>1.0.6</InformationalVersion>
     <Company>HBY Software</Company>
     <Product>GravityShift</Product>
-    <Authors>Hasan Berat YÃƒâ€Ã‚Â±ldÃƒâ€Ã‚Â±z</Authors>
-    <Copyright>Copyright Ãƒâ€šÃ‚Â© 2026 Hasan Berat YÃƒâ€Ã‚Â±ldÃƒâ€Ã‚Â±z ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â HBY Software</Copyright>
+    <Authors>Hasan Berat YÃƒÆ’Ã¢â‚¬ÂÃƒâ€šÃ‚Â±ldÃƒÆ’Ã¢â‚¬ÂÃƒâ€šÃ‚Â±z</Authors>
+    <Copyright>Copyright ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Hasan Berat YÃƒÆ’Ã¢â‚¬ÂÃƒâ€šÃ‚Â±ldÃƒÆ’Ã¢â‚¬ÂÃƒâ€šÃ‚Â±z ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â HBY Software</Copyright>
     <Description>Antigravity Account Switcher &amp; Multi-Model Quota Command Center</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\GravityShift.ico</ApplicationIcon>

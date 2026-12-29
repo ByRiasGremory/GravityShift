@@ -53,6 +53,7 @@ public interface IInjectionService
         IReadOnlyList<AccountProfile> allAccounts,
         AppSettings settings,
         CancellationToken ct = default);
+    Task<string> RestartAntigravityForGatewayAsync(AppSettings settings, CancellationToken ct = default);
     IReadOnlyList<BackupEntry> ListBackups();
     IReadOnlyList<InjectionResult> GetRecentAuditLogs();
     string GetBackupsRootPath();

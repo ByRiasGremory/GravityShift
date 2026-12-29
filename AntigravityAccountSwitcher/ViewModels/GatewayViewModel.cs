@@ -64,6 +64,8 @@ public sealed partial class CustomModelDisplayItem : ObservableObject
 public sealed partial class GatewayViewModel : ObservableObject
 {
     private readonly ICustomGatewayService _gatewayService;
+    private readonly IInjectionService _injectionService;
+    private readonly IVaultService _vaultService;
     private readonly IActivityLogService _logger;
     private readonly DispatcherQueue _dispatcherQueue;
     private bool _suppressProviderUrlAutoFill;
@@ -86,6 +88,9 @@ public sealed partial class GatewayViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AntigravityModeText))]
     private bool _isAntigravityGatewayActive;
+
+    [ObservableProperty]
+    private bool _autoRestartAntigravityOnToggle = true;
 
     [ObservableProperty]
     private string _localEndpointDisplay = "http://127.0.0.1:24180/v1";
@@ -163,9 +168,15 @@ public sealed partial class GatewayViewModel : ObservableObject
         InputUpstreamModelId = CustomModelEntry.GetExampleModelId(kind);
     }
 
-    public GatewayViewModel(ICustomGatewayService gatewayService, IActivityLogService logger)
+    public GatewayViewModel(
+        ICustomGatewayService gatewayService,
+        IInjectionService injectionService,
+        IVaultService vaultService,
+        IActivityLogService logger)
     {
         _gatewayService = gatewayService;
+        _injectionService = injectionService;
+        _vaultService = vaultService;
         _logger = logger;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _gatewayService.StatusChanged += () => _dispatcherQueue.TryEnqueue(RefreshRuntimeState);
@@ -412,11 +423,44 @@ public sealed partial class GatewayViewModel : ObservableObject
             var targetEnable = !_gatewayService.CurrentConfig.IsGatewayEnabled;
             await _gatewayService.ApplyToAntigravityConfigAsync(targetEnable);
             RefreshRuntimeState();
+
+            var restartNote = string.Empty;
+            if (AutoRestartAntigravityOnToggle)
+            {
+                var settings = await _vaultService.LoadSettingsAsync();
+                restartNote = " " + await _injectionService.RestartAntigravityForGatewayAsync(settings);
+            }
+            else
+            {
+                restartNote = " Değişikliğin geçerli olması için Antigravity'yi yeniden başlatın.";
+            }
+
             SetStatus(
-                targetEnable
-                    ? $"Antigravity 3. Parti Gateway Modu açıldı ({LocalEndpointDisplay}). Değişikliğin geçerli olması için Antigravity'yi yeniden başlatın."
-                    : "Antigravity Gateway Modu kapatıldı — yerel Google Antigravity moduna dönüldü.",
+                (targetEnable
+                    ? $"Antigravity 3. Parti Gateway Modu açıldı ({LocalEndpointDisplay})."
+                    : "Antigravity Gateway Modu kapatıldı — varsayılan Google moduna dönüldü.") + restartNote,
                 isError: false);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.Message, isError: true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestartAntigravityNowAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var settings = await _vaultService.LoadSettingsAsync();
+            var msg = await _injectionService.RestartAntigravityForGatewayAsync(settings);
+            SetStatus(msg, isError: false);
         }
         catch (Exception ex)
         {

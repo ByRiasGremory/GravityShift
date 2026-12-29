@@ -79,6 +79,20 @@ public partial class App : Application
 
         InitializeComponent();
 
+        this.UnhandledException += (_, e) =>
+        {
+            try
+            {
+                var logDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "GravityShift", "logs");
+                Directory.CreateDirectory(logDir);
+                var msg = $"[{DateTimeOffset.Now:O}] XAML UnhandledException: {e.Message}\r\n{e.Exception}\r\n\r\n";
+                File.AppendAllText(Path.Combine(logDir, "crash.log"), msg);
+            }
+            catch { /* ignore */ }
+        };
+
         Localization = LocalizationService.Instance;
         VaultService = new VaultService();
         ActivityLogService = new ActivityLogService();
@@ -120,7 +134,7 @@ public partial class App : Application
             VaultService,
             Localization);
 
-        var gatewayVm = new GatewayViewModel(CustomGatewayService, ActivityLogService);
+        var gatewayVm = new GatewayViewModel(CustomGatewayService, InjectionService, VaultService, ActivityLogService);
 
         var addAccountVm = new AddAccountViewModel(OAuthService, VaultService, ActivityLogService);
         var settingsVm = new SettingsViewModel(VaultService, StartupService, CloudAuthService, CloudSyncService);

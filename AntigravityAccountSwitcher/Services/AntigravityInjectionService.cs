@@ -56,6 +56,53 @@ public sealed class AntigravityInjectionService : IInjectionService
     public IReadOnlyList<InjectionResult> GetRecentAuditLogs() =>
         _auditLogs.OrderByDescending(x => x.TimestampUtc).Take(50).ToList();
 
+    /// <summary>
+    /// Gracefully closes running Antigravity Desktop App / IDE (and companion language_server)
+    /// and relaunches them so updated gateway/model settings in ~/.gemini/config/config.json take effect immediately.
+    /// </summary>
+    public async Task<string> RestartAntigravityForGatewayAsync(AppSettings settings, CancellationToken ct = default)
+    {
+        var dummyResult = new InjectionResult { TimestampUtc = DateTimeOffset.UtcNow };
+        var closeDesktop = settings.TargetMode is SwitchTargetMode.Both or SwitchTargetMode.DesktopAppOnly;
+        var closeIde = settings.TargetMode is SwitchTargetMode.Both or SwitchTargetMode.IdeOnly;
+
+        var (wasDesktopRunning, wasIdeRunning) = await CloseTargetedProcessesAsync(
+            closeDesktopApp: closeDesktop,
+            closeIde: closeIde,
+            dummyResult,
+            ct);
+
+        var suite = AntigravityPathDetector.DetectSuite();
+        var desktopExe = !string.IsNullOrWhiteSpace(settings.AntigravityExecutablePath) && File.Exists(settings.AntigravityExecutablePath)
+            ? settings.AntigravityExecutablePath
+            : (suite.DesktopExeFound ? suite.DesktopExePath : null);
+        var ideExe = !string.IsNullOrWhiteSpace(settings.AntigravityIdeExecutablePath) && File.Exists(settings.AntigravityIdeExecutablePath)
+            ? settings.AntigravityIdeExecutablePath
+            : (suite.IdeExeFound ? suite.IdeExePath : null);
+
+        var relaunched = new List<string>();
+        var anyWasRunning = wasDesktopRunning || wasIdeRunning;
+
+        if (closeDesktop && (wasDesktopRunning || !anyWasRunning) && !string.IsNullOrWhiteSpace(desktopExe) && File.Exists(desktopExe))
+        {
+            using var _ = Process.Start(new ProcessStartInfo { FileName = desktopExe, UseShellExecute = true });
+            relaunched.Add("Antigravity App");
+        }
+
+        if (closeIde && wasIdeRunning && !string.IsNullOrWhiteSpace(ideExe) && File.Exists(ideExe))
+        {
+            using var _ = Process.Start(new ProcessStartInfo { FileName = ideExe, UseShellExecute = true });
+            relaunched.Add("Antigravity IDE");
+        }
+
+        var summary = relaunched.Count > 0
+            ? $"Antigravity yeniden başlatıldı ({string.Join(" + ", relaunched)})."
+            : "Antigravity çalışır durumda bulunamadı — yeni ayarlar bir sonraki açılışta geçerli olacak.";
+
+        _logger.Log("GATEWAY", summary);
+        return summary;
+    }
+
     public DesktopSessionStatus DetectLiveDesktopSession(string appDataPath) =>
         DetectLiveDesktopSession(new AppSettings { AntigravityAppDataPath = appDataPath });
 
