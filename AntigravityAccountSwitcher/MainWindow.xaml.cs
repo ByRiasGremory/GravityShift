@@ -16,12 +16,15 @@ public sealed partial class MainWindow : Window
     private readonly ITrayIconService _trayService;
     private readonly IUriProtocolRegistrar _protocolRegistrar;
     private readonly IAppUpdateService _updateService;
+    private readonly IQuotaExhaustionWatcherService _quotaWatcher;
+    private readonly ICustomGatewayService _gatewayService;
     private readonly DispatcherQueueTimer _autoRefreshTimer;
     private readonly DispatcherQueueTimer _cloudPollTimer;
     private readonly bool _startMinimized;
     private bool _initialized;
     private bool _allowExit;
     private bool _updateCheckInFlight;
+    private bool _failoverPromptOpen;
     private DateTimeOffset _lastPowerResumeHandledUtc = DateTimeOffset.MinValue;
 
     public MainViewModel ViewModel { get; }
@@ -31,12 +34,16 @@ public sealed partial class MainWindow : Window
         ITrayIconService trayService,
         IUriProtocolRegistrar protocolRegistrar,
         IAppUpdateService updateService,
+        IQuotaExhaustionWatcherService quotaWatcher,
+        ICustomGatewayService gatewayService,
         bool startMinimized = false)
     {
         ViewModel = viewModel;
         _trayService = trayService;
         _protocolRegistrar = protocolRegistrar;
         _updateService = updateService;
+        _quotaWatcher = quotaWatcher;
+        _gatewayService = gatewayService;
         _startMinimized = startMinimized;
 
         InitializeComponent();
@@ -54,6 +61,7 @@ public sealed partial class MainWindow : Window
         ViewModel.CloudAuthRequested += () => OpenCloudAuthDialog();
         ViewModel.CloudSignOutRequested += OnCloudSignOutRequested;
         ViewModel.CloudAlertRaised += msg => _trayService.ShowBalloon("GravityShift Cloud", msg);
+        _quotaWatcher.QuotaExhaustedDetected += OnQuotaExhaustedDetected;
 
         _autoRefreshTimer = DispatcherQueue.CreateTimer();
         _autoRefreshTimer.Tick += async (_, _) =>
@@ -96,7 +104,9 @@ public sealed partial class MainWindow : Window
 
         _initialized = true;
         await ViewModel.InitializeAsync(RootGrid);
-        ConfigureAutoRefreshTimer(ViewModel.Settings.ToSettings());
+        var initSettings = ViewModel.Settings.ToSettings();
+        ConfigureAutoRefreshTimer(initSettings);
+        ConfigureQuotaWatcher(initSettings);
 
         if (_startMinimized)
         {
@@ -274,6 +284,8 @@ public sealed partial class MainWindow : Window
                     _allowExit = true;
                     _autoRefreshTimer.Stop();
                     _cloudPollTimer.Stop();
+                    _quotaWatcher.Dispose();
+                    _gatewayService.Dispose();
                     _trayService.Dispose();
                     deferral.Complete();
                     Close();
@@ -413,6 +425,8 @@ public sealed partial class MainWindow : Window
             _allowExit = true;
             _autoRefreshTimer.Stop();
             _cloudPollTimer.Stop();
+            _quotaWatcher.Dispose();
+            _gatewayService.Dispose();
             _trayService.Dispose();
             Close();
         });
@@ -448,6 +462,8 @@ public sealed partial class MainWindow : Window
 
         _autoRefreshTimer.Stop();
         _cloudPollTimer.Stop();
+        _quotaWatcher.Dispose();
+        _gatewayService.Dispose();
         _trayService.Dispose();
     }
 
@@ -457,8 +473,119 @@ public sealed partial class MainWindow : Window
         Activate();
     }
 
-    private void OnSettingsUpdated(AppSettings updated) =>
+    private void OnSettingsUpdated(AppSettings updated)
+    {
         ConfigureAutoRefreshTimer(updated);
+        ConfigureQuotaWatcher(updated);
+    }
+
+    private void ConfigureQuotaWatcher(AppSettings settings)
+    {
+        if (settings.QuotaFailoverMode == QuotaFailoverMode.Off)
+        {
+            _quotaWatcher.Stop();
+            return;
+        }
+
+        _quotaWatcher.Start(settings.AntigravityAppDataPath, settings.FailoverCooldownSeconds);
+    }
+
+    private void OnQuotaExhaustedDetected(object? sender, QuotaExhaustionEventArgs e)
+    {
+        DispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                var settings = ViewModel.Settings.ToSettings();
+                if (settings.QuotaFailoverMode == QuotaFailoverMode.Off)
+                    return;
+
+                var activeAcc = await ViewModel.Dashboard.RefreshActiveAccountAfterQuotaExhaustionAsync();
+                var candidate = ViewModel.Dashboard.SelectBestFailoverCandidate(settings);
+
+                if (candidate is null)
+                {
+                    _trayService.ShowBalloon(
+                        "GravityShift — Kota Bitti",
+                        $"Aktif hesap ({activeAcc?.Email ?? "Antigravity"}) kotası doldu ancak seçilen filtreye uygun yedek hesap bulunamadı.");
+                    return;
+                }
+
+                if (settings.QuotaFailoverMode == QuotaFailoverMode.AutoSwitch)
+                {
+                    _trayService.ShowBalloon(
+                        "GravityShift — Otomatik Hesap Geçişi",
+                        $"Kota bitti ({e.MatchedSignature}). Otomatik geçiliyor → {candidate.Label} (5s: %{candidate.Quotas.OverallHealthPct:F0} | Hft: %{candidate.Quotas.EffectiveWeeklyPct:F0})");
+                    await ViewModel.Dashboard.ActivateAccountByIdAsync(candidate.Id);
+                    return;
+                }
+
+                // NotifyAndAsk mode
+                if (_failoverPromptOpen)
+                    return;
+
+                _failoverPromptOpen = true;
+                try
+                {
+                    if (RootGrid.XamlRoot is null)
+                    {
+                        _trayService.ShowBalloon(
+                            "GravityShift — Kota Bitti",
+                            $"Önerilen hesap: {candidate.Label} (5s: %{candidate.Quotas.OverallHealthPct:F0}, Hft: %{candidate.Quotas.EffectiveWeeklyPct:F0}). Geçmek için GravityShift'i açın.");
+                        return;
+                    }
+
+                    RestoreWindow();
+
+                    var infoText = new TextBlock
+                    {
+                        Text = $"Antigravity aktif hesabında kota bitişi algılandı ({activeAcc?.Email ?? "mevcut hesap"}).\n\n" +
+                               $"Seçili stratejinize göre önerilen sonraki hesap:\n" +
+                               $"• {candidate.Label} ({candidate.Email})\n" +
+                               $"• Plan: {candidate.TierName}  |  5s Kota: %{candidate.Quotas.OverallHealthPct:F0}  |  Haftalık: %{candidate.Quotas.EffectiveWeeklyPct:F0}",
+                        TextWrapping = TextWrapping.Wrap,
+                        FontSize = 13.5
+                    };
+
+                    var autoSwitchBox = new CheckBox
+                    {
+                        Content = "Bir daha sorma — kota bitince otomatik değiştir",
+                        IsChecked = false
+                    };
+
+                    var panel = new StackPanel { Spacing = 12, MinWidth = 420 };
+                    panel.Children.Add(infoText);
+                    panel.Children.Add(autoSwitchBox);
+
+                    var dialog = new ContentDialog
+                    {
+                        Title = "Antigravity Kotası Doldu — Hesap Değiştirilsin mi?",
+                        Content = panel,
+                        PrimaryButtonText = $"{candidate.Label} Hesabına Geç",
+                        CloseButtonText = "Şimdi Değil",
+                        DefaultButton = ContentDialogButton.Primary,
+                        XamlRoot = RootGrid.XamlRoot
+                    };
+
+                    var res = await dialog.ShowAsync();
+                    if (autoSwitchBox.IsChecked == true)
+                    {
+                        ViewModel.Settings.QuotaFailoverMode = QuotaFailoverMode.AutoSwitch;
+                    }
+
+                    if (res == ContentDialogResult.Primary)
+                    {
+                        await ViewModel.Dashboard.ActivateAccountByIdAsync(candidate.Id);
+                    }
+                }
+                finally
+                {
+                    _failoverPromptOpen = false;
+                }
+            }
+            catch { /* non-fatal failover handler */ }
+        });
+    }
 
     private void ConfigureAutoRefreshTimer(AppSettings settings)
     {

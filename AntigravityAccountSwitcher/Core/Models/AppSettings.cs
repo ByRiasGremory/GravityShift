@@ -10,6 +10,35 @@ public enum SwitchTargetMode
     IdeOnly = 2
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum QuotaFailoverMode
+{
+    Off = 0,
+    NotifyAndAsk = 1,
+    AutoSwitch = 2
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum FailoverPlanScope
+{
+    All = 0,
+    PaidOnly = 1,
+    TrialOnly = 2,
+    FreeOnly = 3,
+    PaidAndTrial = 4
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum FailoverStrategy
+{
+    Highest5hQuota = 0,
+    Highest5hLowestWeekly = 1,
+    LowestWeeklyUsable = 2,
+    HighestWeeklyQuota = 3,
+    HighestGemini5h = 4,
+    HighestClaude5h = 5
+}
+
 /// <summary>
 /// Persisted application configuration for GravityShift.
 /// DryRunMode defaults to true to protect any active Antigravity Desktop App / IDE session during development/testing.
@@ -50,13 +79,22 @@ public sealed class AppSettings
 
     public CloudSyncMode SyncMode { get; set; } = CloudSyncMode.LocalOnly;
 
-    public string CloudBaseUrl { get; set; } = string.Empty;
+    public string CloudBaseUrl { get; set; } = "https://gravity-shift.que.ink";
 
     public bool SyncAppearancePreferences { get; set; } = false;
 
     public string CloudDeviceId { get; set; } = string.Empty;
 
     public string CloudCustomDeviceName { get; set; } = string.Empty;
+
+    // Smart Quota Exhaustion Detection & Auto-Failover
+    public QuotaFailoverMode QuotaFailoverMode { get; set; } = QuotaFailoverMode.NotifyAndAsk;
+
+    public FailoverPlanScope FailoverPlanScope { get; set; } = FailoverPlanScope.All;
+
+    public FailoverStrategy FailoverStrategy { get; set; } = FailoverStrategy.Highest5hQuota;
+
+    public int FailoverCooldownSeconds { get; set; } = 90;
 
     public static string GetDefaultExePath() =>
         Path.Combine(

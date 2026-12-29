@@ -32,6 +32,8 @@ public partial class App : Application
     public ICloudAuthService CloudAuthService { get; }
     public ICloudSyncService CloudSyncService { get; }
     public IAppUpdateService AppUpdateService { get; }
+    public IQuotaExhaustionWatcherService QuotaWatcherService { get; }
+    public ICustomGatewayService CustomGatewayService { get; }
 
     public MainWindow? CurrentWindow => _window;
     public MainViewModel MainViewModel { get; }
@@ -99,6 +101,8 @@ public partial class App : Application
         CloudAuthService = new CloudAuthService(CloudEnvelopeCryptoService, DeviceTelemetryService, ActivityLogService);
         CloudSyncService = new CloudSyncService(VaultService, CloudAuthService, ActivityLogService, Localization);
         AppUpdateService = new AppUpdateService(ActivityLogService);
+        QuotaWatcherService = new QuotaExhaustionWatcherService(ActivityLogService);
+        CustomGatewayService = new CustomGatewayService(ActivityLogService);
 
         var dashboardVm = new DashboardViewModel(
             VaultService,
@@ -115,6 +119,8 @@ public partial class App : Application
             UsageAnalyticsService,
             VaultService,
             Localization);
+
+        var gatewayVm = new GatewayViewModel(CustomGatewayService, ActivityLogService);
 
         var addAccountVm = new AddAccountViewModel(OAuthService, VaultService, ActivityLogService);
         var settingsVm = new SettingsViewModel(VaultService, StartupService, CloudAuthService, CloudSyncService);
@@ -134,6 +140,7 @@ public partial class App : Application
             CloudSyncService,
             dashboardVm,
             analyticsVm,
+            gatewayVm,
             addAccountVm,
             settingsVm,
             cloudAuthVm);
@@ -141,7 +148,14 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow(MainViewModel, TrayIconService, UriProtocolRegistrar, AppUpdateService, _isBackgroundLaunch);
+        _window = new MainWindow(
+            MainViewModel,
+            TrayIconService,
+            UriProtocolRegistrar,
+            AppUpdateService,
+            QuotaWatcherService,
+            CustomGatewayService,
+            _isBackgroundLaunch);
         if (!_isBackgroundLaunch)
             _window.Activate();
     }

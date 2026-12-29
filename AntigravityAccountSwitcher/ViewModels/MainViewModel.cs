@@ -15,6 +15,7 @@ public enum NavSection
     Overview,
     Accounts,
     Analytics,
+    Gateway,
     Logs,
     Settings,
     About
@@ -34,6 +35,7 @@ public sealed partial class MainViewModel : ObservableObject
     public LocalizationService Loc => LocalizationService.Instance;
     public DashboardViewModel Dashboard { get; }
     public AnalyticsViewModel Analytics { get; }
+    public GatewayViewModel Gateway { get; }
     public AddAccountViewModel AddAccount { get; }
     public SettingsViewModel Settings { get; }
     public CloudAuthViewModel CloudAuth { get; }
@@ -54,6 +56,10 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AnalyticsVisibility))]
     private bool _isAnalyticsVisible;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GatewayVisibility))]
+    private bool _isGatewayVisible;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LogsVisibility))]
@@ -138,6 +144,7 @@ public sealed partial class MainViewModel : ObservableObject
     public Visibility OverviewVisibility => IsOverviewVisible ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AccountsVisibility => IsAccountsVisible ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AnalyticsVisibility => IsAnalyticsVisible ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility GatewayVisibility => IsGatewayVisible ? Visibility.Visible : Visibility.Collapsed;
     public Visibility LogsVisibility => IsLogsVisible ? Visibility.Visible : Visibility.Collapsed;
     public Visibility SettingsVisibility => IsSettingsVisible ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AboutVisibility => IsAboutVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -145,6 +152,7 @@ public sealed partial class MainViewModel : ObservableObject
     public SolidColorBrush OverviewNavBg => GetNavBg(CurrentSection == NavSection.Overview);
     public SolidColorBrush AccountsNavBg => GetNavBg(CurrentSection == NavSection.Accounts);
     public SolidColorBrush AnalyticsNavBg => GetNavBg(CurrentSection == NavSection.Analytics);
+    public SolidColorBrush GatewayNavBg => GetNavBg(CurrentSection == NavSection.Gateway);
     public SolidColorBrush LogsNavBg => GetNavBg(CurrentSection == NavSection.Logs);
     public SolidColorBrush SettingsNavBg => GetNavBg(CurrentSection == NavSection.Settings);
     public SolidColorBrush AboutNavBg => GetNavBg(CurrentSection == NavSection.About);
@@ -152,6 +160,7 @@ public sealed partial class MainViewModel : ObservableObject
     public Visibility OverviewIndicatorVis => CurrentSection == NavSection.Overview ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AccountsIndicatorVis => CurrentSection == NavSection.Accounts ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AnalyticsIndicatorVis => CurrentSection == NavSection.Analytics ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility GatewayIndicatorVis => CurrentSection == NavSection.Gateway ? Visibility.Visible : Visibility.Collapsed;
     public Visibility LogsIndicatorVis => CurrentSection == NavSection.Logs ? Visibility.Visible : Visibility.Collapsed;
     public Visibility SettingsIndicatorVis => CurrentSection == NavSection.Settings ? Visibility.Visible : Visibility.Collapsed;
     public Visibility AboutIndicatorVis => CurrentSection == NavSection.About ? Visibility.Visible : Visibility.Collapsed;
@@ -175,6 +184,7 @@ public sealed partial class MainViewModel : ObservableObject
         ICloudSyncService cloudSync,
         DashboardViewModel dashboard,
         AnalyticsViewModel analytics,
+        GatewayViewModel gateway,
         AddAccountViewModel addAccount,
         SettingsViewModel settings,
         CloudAuthViewModel cloudAuthVm)
@@ -188,6 +198,7 @@ public sealed partial class MainViewModel : ObservableObject
         ActivityLogService = activityLogService;
         Dashboard = dashboard;
         Analytics = analytics;
+        Gateway = gateway;
         AddAccount = addAccount;
         Settings = settings;
         CloudAuth = cloudAuthVm;
@@ -250,6 +261,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 AppBootSubtitle = Loc.Get("PreloaderLoadingAnalytics");
                 await Analytics.RefreshAsync();
+                await Gateway.InitializeAsync();
                 _loadedSections.Add(CurrentSection);
                 await Task.Delay(320);
                 IsAppBooting = false;
@@ -271,6 +283,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsOverviewVisible = value == NavSection.Overview;
         IsAccountsVisible = value == NavSection.Accounts;
         IsAnalyticsVisible = value == NavSection.Analytics;
+        IsGatewayVisible = value == NavSection.Gateway;
         IsLogsVisible = value == NavSection.Logs;
         IsSettingsVisible = value == NavSection.Settings;
         IsAboutVisible = value == NavSection.About;
@@ -278,12 +291,14 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(OverviewNavBg));
         OnPropertyChanged(nameof(AccountsNavBg));
         OnPropertyChanged(nameof(AnalyticsNavBg));
+        OnPropertyChanged(nameof(GatewayNavBg));
         OnPropertyChanged(nameof(LogsNavBg));
         OnPropertyChanged(nameof(SettingsNavBg));
         OnPropertyChanged(nameof(AboutNavBg));
         OnPropertyChanged(nameof(OverviewIndicatorVis));
         OnPropertyChanged(nameof(AccountsIndicatorVis));
         OnPropertyChanged(nameof(AnalyticsIndicatorVis));
+        OnPropertyChanged(nameof(GatewayIndicatorVis));
         OnPropertyChanged(nameof(LogsIndicatorVis));
         OnPropertyChanged(nameof(SettingsIndicatorVis));
         OnPropertyChanged(nameof(AboutIndicatorVis));
@@ -302,6 +317,7 @@ public sealed partial class MainViewModel : ObservableObject
             NavSection.Overview => Loc.Get("NavOverview"),
             NavSection.Accounts => Loc.Get("NavAccounts"),
             NavSection.Analytics => Loc.Get("NavAnalytics"),
+            NavSection.Gateway => "3. Parti Modeller & Gateway",
             NavSection.Logs => Loc.Get("NavLogs"),
             NavSection.Settings => Loc.Get("NavSettings"),
             NavSection.About => Loc.Get("NavAbout"),

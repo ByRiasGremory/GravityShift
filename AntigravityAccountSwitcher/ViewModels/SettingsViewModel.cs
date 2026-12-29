@@ -87,6 +87,55 @@ public sealed partial class SettingsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SelectedTargetModeIndex))]
     private SwitchTargetMode _targetMode = SwitchTargetMode.Both;
 
+    // -----------------------------------------------------------------------
+    // Smart Quota Exhaustion Detection & Auto-Failover
+    // -----------------------------------------------------------------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedFailoverModeIndex))]
+    private QuotaFailoverMode _quotaFailoverMode = QuotaFailoverMode.NotifyAndAsk;
+
+    public int SelectedFailoverModeIndex
+    {
+        get => (int)QuotaFailoverMode;
+        set
+        {
+            var next = (QuotaFailoverMode)Math.Clamp(value, 0, 2);
+            if (QuotaFailoverMode != next) QuotaFailoverMode = next;
+        }
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedFailoverPlanScopeIndex))]
+    private FailoverPlanScope _failoverPlanScope = FailoverPlanScope.All;
+
+    public int SelectedFailoverPlanScopeIndex
+    {
+        get => (int)FailoverPlanScope;
+        set
+        {
+            var next = (FailoverPlanScope)Math.Clamp(value, 0, 4);
+            if (FailoverPlanScope != next) FailoverPlanScope = next;
+        }
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedFailoverStrategyIndex))]
+    private FailoverStrategy _failoverStrategy = FailoverStrategy.Highest5hQuota;
+
+    public int SelectedFailoverStrategyIndex
+    {
+        get => (int)FailoverStrategy;
+        set
+        {
+            var next = (FailoverStrategy)Math.Clamp(value, 0, 5);
+            if (FailoverStrategy != next) FailoverStrategy = next;
+        }
+    }
+
+    [ObservableProperty]
+    private int _failoverCooldownSeconds = 90;
+
     public int SelectedTargetModeIndex
     {
         get => TargetMode switch
@@ -300,6 +349,10 @@ public sealed partial class SettingsViewModel : ObservableObject
             CloudCustomDeviceName = string.IsNullOrWhiteSpace(settings.CloudCustomDeviceName)
                 ? Environment.MachineName
                 : settings.CloudCustomDeviceName;
+            QuotaFailoverMode = settings.QuotaFailoverMode;
+            FailoverPlanScope = settings.FailoverPlanScope;
+            FailoverStrategy = settings.FailoverStrategy;
+            FailoverCooldownSeconds = Math.Clamp(settings.FailoverCooldownSeconds, 15, 600);
         }
         finally
         {
@@ -373,7 +426,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         CloudBaseUrl = CloudAuthViewModel.OfficialCloudUrl,
         SyncAppearancePreferences = SyncAppearancePreferences,
         CloudDeviceId = CloudDeviceId.Trim(),
-        CloudCustomDeviceName = CloudCustomDeviceName.Trim()
+        CloudCustomDeviceName = CloudCustomDeviceName.Trim(),
+        QuotaFailoverMode = QuotaFailoverMode,
+        FailoverPlanScope = FailoverPlanScope,
+        FailoverStrategy = FailoverStrategy,
+        FailoverCooldownSeconds = Math.Clamp(FailoverCooldownSeconds, 15, 600)
     };
 
     public void RefreshLocalization()
@@ -604,6 +661,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSyncAppearancePreferencesChanged(bool value) => PersistIfActive();
     partial void OnCloudDeviceIdChanged(string value) => PersistIfActive();
     partial void OnCloudCustomDeviceNameChanged(string value) => PersistIfActive();
+    partial void OnQuotaFailoverModeChanged(QuotaFailoverMode value) => PersistIfActive();
+    partial void OnFailoverPlanScopeChanged(FailoverPlanScope value) => PersistIfActive();
+    partial void OnFailoverStrategyChanged(FailoverStrategy value) => PersistIfActive();
+    partial void OnFailoverCooldownSecondsChanged(int value) => PersistIfActive();
 
     private void PersistIfActive()
     {

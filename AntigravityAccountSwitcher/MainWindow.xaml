@@ -123,6 +123,27 @@
                         </Grid>
                     </Border>
 
+                    <!-- 3rd-Party Models / Gateway -->
+                    <Border Background="{x:Bind ViewModel.GatewayNavBg, Mode=OneWay}" CornerRadius="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border
+                                Width="3.5" Height="20" CornerRadius="2"
+                                Background="{ThemeResource LabAccentGradientBrush}"
+                                Visibility="{x:Bind ViewModel.GatewayIndicatorVis, Mode=OneWay}"
+                                VerticalAlignment="Center" Margin="2,0,0,0" />
+                            <Button
+                                Grid.Column="1"
+                                Style="{StaticResource LabSidebarNavButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToCommand}"
+                                CommandParameter="Gateway">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon Glyph="&#xE968;" FontSize="15" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                                    <TextBlock Text="3. Parti Modeller" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
                     <!-- System Logs -->
                     <Border Background="{x:Bind ViewModel.LogsNavBg, Mode=OneWay}" CornerRadius="10">
                         <Grid ColumnDefinitions="Auto,*">
@@ -189,9 +210,8 @@
 
                 <!-- Sidebar Status Cards: GravityShift Cloud + Live Antigravity Session -->
                 <StackPanel Grid.Row="2" Spacing="10">
-                    <!-- GravityShift Cloud Status Card (hidden in Public OSS edition) -->
+                    <!-- GravityShift Cloud Status Card -->
                     <Border
-                        Visibility="Collapsed"
                         Background="{ThemeResource LabCardSurfaceBrush}"
                         BorderBrush="{ThemeResource LabCardBorderBrush}"
                         BorderThickness="1"
@@ -459,6 +479,9 @@
 
                 <views:AnalyticsView
                     Visibility="{x:Bind ViewModel.AnalyticsVisibility, Mode=OneWay}" />
+
+                <views:GatewayView
+                    Visibility="{x:Bind ViewModel.GatewayVisibility, Mode=OneWay}" />
 
                 <views:LogsView
                     Visibility="{x:Bind ViewModel.LogsVisibility, Mode=OneWay}" />

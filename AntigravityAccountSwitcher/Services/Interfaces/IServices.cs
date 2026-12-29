@@ -125,6 +125,29 @@ public interface IUsageAnalyticsService
     string GetAnalyticsDirectoryPath();
 }
 
+public interface IQuotaExhaustionWatcherService : IDisposable
+{
+    event EventHandler<QuotaExhaustionEventArgs>? QuotaExhaustedDetected;
+    bool IsWatching { get; }
+    void Start(string antigravityAppDataPath, int cooldownSeconds = 90);
+    void UpdateCooldown(int cooldownSeconds);
+    void Stop();
+}
+
+public interface ICustomGatewayService : IDisposable
+{
+    event Action? StatusChanged;
+    bool IsProxyRunning { get; }
+    string LocalEndpointUrl { get; }
+    CustomGatewayConfig CurrentConfig { get; }
+    Task<CustomGatewayConfig> LoadConfigAsync(CancellationToken ct = default);
+    Task SaveConfigAsync(CustomGatewayConfig config, CancellationToken ct = default);
+    Task<bool> StartProxyAsync(CancellationToken ct = default);
+    void StopProxy();
+    Task ApplyToAntigravityConfigAsync(bool enableGateway, CancellationToken ct = default);
+    Task<GatewayTestResult> TestModelConnectionAsync(CustomModelEntry entry, CancellationToken ct = default);
+}
+
 public interface IStartupService
 {
     bool IsStartupEnabled();

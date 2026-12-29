@@ -858,6 +858,126 @@ public sealed partial class DashboardViewModel : ObservableObject
         await ActivateAccountAsync(new AccountCardViewModel(target));
     }
 
+    /// <summary>
+    /// Selects the highest-priority eligible failover account according to the user's Plan Scope and Strategy.
+    /// Always excludes the currently active account, dead/revoked accounts, validation-required accounts,
+    /// and weekly-exhausted accounts.
+    /// </summary>
+    public AccountProfile? SelectBestFailoverCandidate(AppSettings settings)
+    {
+        var activeEmail = LiveDesktopSession.ActiveEmail;
+        var currentActiveId = _allAccounts.FirstOrDefault(a => a.Status == AccountStatus.Active)?.Id;
+
+        var candidates = _allAccounts.Where(a =>
+        {
+            if (currentActiveId.HasValue && a.Id == currentActiveId.Value)
+                return false;
+            if (!string.IsNullOrWhiteSpace(activeEmail) &&
+                string.Equals(a.Email, activeEmail, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(a.RefreshToken) || a.IsDeadOrRevoked || a.RequiresValidation)
+                return false;
+            if (a.LastError?.Contains("VALIDATION_REQUIRED", StringComparison.OrdinalIgnoreCase) == true)
+                return false;
+            if (a.Quotas.IsWeeklyExhausted)
+                return false;
+
+            // Plan scope filter
+            var planOk = settings.FailoverPlanScope switch
+            {
+                FailoverPlanScope.PaidOnly => a.IsPaidSubscription,
+                FailoverPlanScope.TrialOnly => a.PlanKind == SubscriptionPlanKind.Trial,
+                FailoverPlanScope.FreeOnly => a.PlanKind == SubscriptionPlanKind.Free,
+                FailoverPlanScope.PaidAndTrial => a.IsPaidSubscription || a.PlanKind == SubscriptionPlanKind.Trial,
+                _ => true
+            };
+            if (!planOk)
+                return false;
+
+            // Minimum usable quota guard
+            if (settings.FailoverStrategy == FailoverStrategy.HighestClaude5h)
+                return a.Quotas.HasClaudeAccess && a.Quotas.EffectiveClaudePct > 5.0;
+
+            if (settings.FailoverStrategy == FailoverStrategy.LowestWeeklyUsable)
+                return a.Quotas.EffectiveWeeklyPct > 5.0 && a.Quotas.OverallHealthPct > 10.0;
+
+            return a.Quotas.EffectiveGeminiPct > 5.0 || a.Quotas.OverallHealthPct > 5.0;
+        }).ToList();
+
+        if (candidates.Count == 0)
+            return null;
+
+        return settings.FailoverStrategy switch
+        {
+            FailoverStrategy.Highest5hLowestWeekly => candidates
+                .OrderByDescending(a => a.Quotas.OverallHealthPct)
+                .ThenBy(a => a.Quotas.EffectiveWeeklyPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault(),
+
+            FailoverStrategy.LowestWeeklyUsable => candidates
+                .OrderBy(a => a.Quotas.EffectiveWeeklyPct)
+                .ThenByDescending(a => a.Quotas.OverallHealthPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault(),
+
+            FailoverStrategy.HighestWeeklyQuota => candidates
+                .OrderByDescending(a => a.Quotas.EffectiveWeeklyPct)
+                .ThenByDescending(a => a.Quotas.OverallHealthPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault(),
+
+            FailoverStrategy.HighestGemini5h => candidates
+                .OrderByDescending(a => a.Quotas.EffectiveGeminiPct)
+                .ThenByDescending(a => a.Quotas.PrimaryGeminiWeeklyPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault(),
+
+            FailoverStrategy.HighestClaude5h => candidates
+                .OrderByDescending(a => a.Quotas.EffectiveClaudePct)
+                .ThenByDescending(a => a.Quotas.PrimaryClaudeWeeklyPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault(),
+
+            _ => candidates
+                .OrderByDescending(a => a.Quotas.OverallHealthPct)
+                .ThenByDescending(a => a.Quotas.EffectiveWeeklyPct)
+                .ThenByDescending(a => a.IsPaidSubscription ? 1 : 0)
+                .FirstOrDefault()
+        };
+    }
+
+    /// <summary>
+    /// Refreshes the currently active account's quota immediately after Antigravity reports quota exhaustion.
+    /// </summary>
+    public async Task<AccountProfile?> RefreshActiveAccountAfterQuotaExhaustionAsync()
+    {
+        RefreshDesktopSession();
+        var activeEmail = LiveDesktopSession.ActiveEmail;
+        var activeAcc = _allAccounts.FirstOrDefault(a => a.Status == AccountStatus.Active)
+                        ?? (!string.IsNullOrWhiteSpace(activeEmail)
+                            ? _allAccounts.FirstOrDefault(a => string.Equals(a.Email, activeEmail, StringComparison.OrdinalIgnoreCase))
+                            : null);
+
+        if (activeAcc is null || IsBusy)
+            return activeAcc;
+
+        try
+        {
+            await _oauthService.EnsureValidAccessTokenAsync(activeAcc);
+            await _quotaService.SyncAccountQuotasAsync(activeAcc);
+            _analytics.RecordQuotaSnapshot(activeAcc);
+            activeAcc.IsDirtyForSync = true;
+            await _vaultService.UpsertAccountAsync(activeAcc);
+            RebuildCollections(preferAccountId: SelectedAccount?.Id);
+            _cloudSync.ScheduleDebouncedSync();
+        }
+        catch { /* best-effort immediate refresh */ }
+
+        return activeAcc;
+    }
+
     [RelayCommand]
     public async Task ActivateAccountAsync(AccountCardViewModel? card)
     {

@@ -35,8 +35,8 @@
                 </StackPanel>
             </Grid>
 
-            <!-- 0. GravityShift Cloud & Connected Devices (hidden in Public OSS edition) -->
-            <Border Style="{StaticResource LabCardStyle}" Padding="0" Visibility="Collapsed">
+            <!-- 0. GravityShift Cloud & Connected Devices -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="0">
                 <StackPanel>
                     <Border Height="3" CornerRadius="14,14,0,0" Background="{ThemeResource LabAccentGradientBrush}" />
                     <StackPanel Spacing="14" Padding="22,20">
@@ -252,6 +252,64 @@
                             IsOpen="False"
                             IsClosable="True" />
                     </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 1.5 Smart Quota Exhaustion Detection & Auto-Failover -->
+            <Border Style="{StaticResource LabCardStyle}" Padding="22,20">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{ThemeResource LabAccentCyanSubtleBrush}">
+                            <FontIcon Glyph="&#xE945;" FontSize="16" Foreground="{ThemeResource LabAccentCyanBrush}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Akıllı Kota Bitiş Algılama &amp; Otomatik Geçiş (Auto-Failover)" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="Antigravity'de 'Individual quota reached' hatası çıktığı anda saniyesinde algılar ve stratejinize göre sıradaki hesaba geçer." FontSize="11.5" Foreground="{ThemeResource LabMutedTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource LabCardBorderBrush}" Opacity="0.6" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Kota Bittiğinde Aksiyon" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="İster bildirimle onay isteyin, ister 'Bana sorma, otomatik değiştir' modunu seçin." FontSize="11.5" Foreground="{ThemeResource LabMutedTextBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="280" SelectedIndex="{x:Bind ViewModel.SelectedFailoverModeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Kapalı (İzleme yapma)" />
+                            <ComboBoxItem Content="Bildir ve Sor (Önerilen — tek tık onay)" />
+                            <ComboBoxItem Content="Tam Otomatik Değiştir (Bana sorma)" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Hedef Hesap Kapsamı (Üyelik Filtresi)" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="Otomatik geçişte hangi üyelik tiplerinin kullanılacağını belirleyin." FontSize="11.5" Foreground="{ThemeResource LabMutedTextBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="280" SelectedIndex="{x:Bind ViewModel.SelectedFailoverPlanScopeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Tüm Uygun Hesaplar (Hepsi)" />
+                            <ComboBoxItem Content="Sadece Ücretli Hesaplar (Pro / Ultra)" />
+                            <ComboBoxItem Content="Sadece Deneme Hesapları (Trial)" />
+                            <ComboBoxItem Content="Sadece Ücretsiz Hesaplar (Free)" />
+                            <ComboBoxItem Content="Ücretli + Deneme (Free Hariç)" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Hesap Seçim Stratejisi (Değiştirme Mantığı)" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource LabPrimaryTextBrush}" />
+                            <TextBlock Text="Örn: 5s kotası en yüksek olanı seç veya haftalık kotası en az kalanı önce erit." FontSize="11.5" Foreground="{ThemeResource LabMutedTextBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="280" SelectedIndex="{x:Bind ViewModel.SelectedFailoverStrategyIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="5s Kota En Yüksek (Genel)" />
+                            <ComboBoxItem Content="5s Kota En Yüksek + Haftalık En Az" />
+                            <ComboBoxItem Content="Haftalık En Az (Kullanılabilir >%5)" />
+                            <ComboBoxItem Content="Haftalık Kota En Yüksek" />
+                            <ComboBoxItem Content="Gemini 5s Kota En Yüksek" />
+                            <ComboBoxItem Content="Claude 5s Kota En Yüksek" />
+                        </ComboBox>
+                    </Grid>
                 </StackPanel>
             </Border>
 
